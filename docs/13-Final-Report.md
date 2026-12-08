@@ -5,7 +5,7 @@
 **Date:** 8 December 2026
 
 ## 13.1 Abstract
-Royal Gambit is a web-based chess game that enforces the complete rules of chess, supports local two-player games and games against the Stockfish engine at three difficulty levels, and presents them in a premium, animated, responsive interface designed in Figma. The project followed the SDLC from proposal and requirements through design, implementation, testing and deployment documentation. The final system passes 92 automated tests (61 unit, 12 integration, 11 UI, 4 system, 3 performance, 1 screenshot capture), and the rules core has 97 % statement coverage.
+Royal Gambit is a web-based chess game that enforces the complete rules of chess, supports local two-player games and games against the Stockfish engine at three difficulty levels, and presents them in a premium, animated, responsive interface designed in Figma. The project followed the SDLC from proposal and requirements through design, implementation, testing and deployment documentation. After delivery, online play with join codes was added. The final system passes 104 automated tests (66 unit, 17 integration, 11 UI, 4 system, 2 two-browser online, 3 performance, 1 screenshot capture), and the rules core has 97 % statement coverage.
 
 ## 13.2 Introduction
 Free chess games tend to be either heavy commercial platforms or minimal projects with missing rules and dated interfaces. Our goal was a free, offline-capable game with correct rules, a real computer opponent and a modern design, built with proper engineering practice. See the [Proposal](01-Project-Proposal.md).
@@ -19,6 +19,7 @@ Free chess games tend to be either heavy commercial platforms or minimal project
 | Figma design before implementation | Achieved | [Figma file](https://www.figma.com/design/ejFqNkEdtjbYU6qj0lznAF), [UI/UX doc](08-UI-UX-Design.md) |
 | Drag-and-drop, click-to-move, hints, highlights, animations | Achieved | UI-02…UI-04, IT-01…IT-03 |
 | Undo, restart, resign, flip, clock, sound, themes, stats, save/resume | Achieved (sound checked by code and error-free run; listening test pending, MT-01) | UT-40…46, UT-57…61, IT-05, IT-06, IT-10, IT-12, UI-05, UI-08, UI-10, ST-04 |
+| Online play with a join code (enhancement) | Achieved; internet test on the deployed site pending (MT-04) | UT-62…66, IT-13…17, ON-01, ON-02 |
 | Automated testing with a report | Achieved | [Testing Report](10-Testing-Report.md) |
 | Full documentation | Achieved | [Documentation index](00-README.md) |
 
@@ -26,7 +27,7 @@ Free chess games tend to be either heavy commercial platforms or minimal project
 Iterative Waterfall: sequential SDLC phases, with the implementation split into four increments (rules/state → board → AI → screens/extras), each closed by automated tests. See [Planning §3.6](03-Project-Planning.md#36-development-methodology).
 
 ## 13.5 Requirements
-35 functional and 16 non-functional requirements, 10 use cases and 14 user stories, all in the [SRS](02-SRS.md). Each functional requirement is traced to test cases.
+38 functional and 18 non-functional requirements, 11 use cases and 15 user stories, all in the [SRS](02-SRS.md). Each functional requirement is traced to test cases.
 
 ## 13.6 Design
 - Layered architecture (presentation, application, domain, AI, storage) with the move list as the single source of truth – see [System Design](06-System-Design.md).
@@ -39,14 +40,15 @@ React 19 + TypeScript + Tailwind + Framer Motion on Vite. chess.js provides move
 ## 13.8 Testing
 | Level | Cases | Passed |
 |---|---|---|
-| Unit | 61 | 61 |
-| Integration | 12 | 12 |
+| Unit | 66 | 66 |
+| Integration | 17 | 17 |
 | UI | 11 | 11 |
 | System | 4 | 4 |
+| Online (two browsers) | 2 | 2 |
 | Performance | 3 | 3 |
 | Screenshot capture | 1 | 1 |
 
-Six defects were found and fixed during testing (for example, a drag that failed immediately after an illegal drop, and layout issues found by reviewing screenshots). Three manual checks (sound, real touch device, non-Chrome browsers) are listed for the demonstration. Full results: [Testing Report](10-Testing-Report.md).
+Seven defects were found and fixed during testing (for example, a drag that failed immediately after an illegal drop, and layout issues found by reviewing screenshots). Four manual checks (sound, real touch device, non-Chrome browsers, online play across two networks) are listed for the demonstration. Full results: [Testing Report](10-Testing-Report.md).
 
 ## 13.9 Team contribution
 
@@ -70,7 +72,7 @@ Six defects were found and fixed during testing (for example, a drag that failed
 ## 13.11 Limitations and future work
 - Add draw offers and "claim draw" (threefold/fifty-move are currently declared automatically).
 - Add a "Copy PGN" button (the export function exists) and a game-review mode with move stepping.
-- Online multiplayer with a small WebSocket server.
+- Online games with clocks, reconnection and spectators (would need a small server).
 - Elo-calibrated difficulty levels and more levels.
 - Run browser tests on Firefox and WebKit.
 - Resolve the remaining lint warnings in the controller hook.

@@ -48,10 +48,29 @@ npm run preview    # serves dist/ at http://localhost:4173
 
 > Opening `dist/index.html` directly with `file://` is not supported, because browsers block Web Workers and WebAssembly from local files. Use `npm run preview` or any static web server (e.g. `npx serve dist`).
 
+## 12.4a Deploy to Vercel (public link for online play)
+
+The repository includes `vercel.json`, so Vercel needs no extra settings.
+
+1. Sign in at <https://vercel.com> with your GitHub account (the free Hobby plan is enough).
+2. Click **Add New… → Project**, choose the `Chess-Game` repository and click **Import**.
+3. Leave the detected settings (Framework: Vite, Build Command: `npm run build`, Output Directory: `dist`) and click **Deploy**.
+4. After about a minute Vercel shows the public address, e.g. `https://chess-game-xxxx.vercel.app`. Share it: anyone can open it, create an online game and send the join code to a friend.
+5. Every push to the `main` branch deploys automatically.
+
+Online play uses the free public PeerJS server to introduce the two browsers, so nothing else needs to be deployed. To use your own signalling server instead, run a PeerServer (`npx peerjs --port 9000`) somewhere public and set these environment variables in Vercel (Project → Settings → Environment Variables), then redeploy:
+
+| Variable | Example |
+|---|---|
+| `VITE_PEER_HOST` | `peer.example.com` |
+| `VITE_PEER_PORT` | `443` |
+| `VITE_PEER_PATH` | `/` |
+| `VITE_PEER_SECURE` | `true` |
+
 ## 12.5 Run the tests
 
 ```bash
-npm test                 # 73 unit + integration tests (Vitest)
+npm test                 # 83 unit + integration tests (Vitest)
 npm run test:coverage    # same, with coverage report in coverage/index.html
 npm run typecheck        # TypeScript
 npm run lint             # oxlint
@@ -61,7 +80,7 @@ Browser tests (Playwright) need a Chromium browser once:
 
 ```bash
 npx playwright install chromium
-npm run test:e2e         # UI, system and performance tests (builds the app first)
+npm run test:e2e         # UI, system, online and performance tests (builds the app and starts a local PeerJS server)
 npm run screenshots      # re-captures docs/screenshots/*.png from the running app
 ```
 

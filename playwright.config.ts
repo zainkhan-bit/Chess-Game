@@ -2,6 +2,7 @@ import { defineConfig, devices } from '@playwright/test';
 
 /**
  * UI / system tests run against the production build served by `vite preview`.
+ * The online tests use a local PeerJS server (started below) instead of the public one.
  * Set CHROME_PATH to use a locally installed Chrome instead of Playwright's bundled browser.
  */
 const executablePath = process.env.CHROME_PATH;
@@ -21,10 +22,20 @@ export default defineConfig({
   projects: [
     { name: 'desktop-chrome', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
   ],
-  webServer: {
-    command: 'npm run build && npx vite preview --port 4173 --strictPort',
-    url: 'http://localhost:4173',
-    reuseExistingServer: true,
-    timeout: 120_000,
-  },
+  webServer: [
+    {
+      // Local PeerJS signalling server so the online tests do not depend on the public cloud server.
+      command: 'npx peerjs --host 127.0.0.1 --port 9000 --path /',
+      port: 9000,
+      reuseExistingServer: true,
+      timeout: 60_000,
+    },
+    {
+      command: 'npm run build && npx vite preview --port 4173 --strictPort',
+      url: 'http://localhost:4173',
+      reuseExistingServer: true,
+      timeout: 120_000,
+      env: { VITE_PEER_HOST: '127.0.0.1', VITE_PEER_PORT: '9000', VITE_PEER_PATH: '/', VITE_PEER_SECURE: 'false' },
+    },
+  ],
 });

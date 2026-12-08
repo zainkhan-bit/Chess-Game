@@ -24,6 +24,7 @@ Presenters: Zain Khan (66157) and Sameer Abdullah (64860).
 | 6:30 | Zain | Undo, Flip, Restart | Undo restores position and captures; flip; restart |
 | 7:00 | Zain | Menu → New Game → Player vs Computer → Hard → Play as White → play a few moves | Stockfish in a Web Worker, "AI thinking…" badge, replies in about 2 s; Undo takes back both moves |
 | 8:00 | Sameer | Menu (game auto-saves) → **Continue Saved Game** | Save/resume |
+| 8:20 | Both | On the Vercel link: Sameer's laptop → Play Online → Create Game; Zain's phone → open the invite link → Join. Play two moves each | Online play with a join code; moves appear on both devices; peer-to-peer, no server of our own |
 | 8:30 | Sameer | Settings: Light theme, Emerald board, Show legal moves off, clock 5 min | Settings apply instantly and persist |
 | 9:00 | Sameer | Resize the window narrow (or open DevTools device mode) | Responsive phone layout |
 | 9:30 | Zain | Terminal: `npm test` | 73 unit + integration tests pass in a few seconds |
@@ -42,6 +43,7 @@ Presenters: Zain Khan (66157) and Sameer Abdullah (64860).
 | Stalemate (Sam Loyd, 10 moves) | 1. e3 a5 2. Qh5 Ra6 3. Qxa5 h5 4. h4 Rah6 5. Qxc7 f6 6. Qxd7+ Kf7 7. Qxb7 Qd3 8. Qxb8 Qh7 9. Qxc8 Kg6 10. Qe6 |
 
 ## If something goes wrong
+- **Online join fails on campus Wi-Fi:** some networks block WebRTC. Put the phone on mobile data, or show the two-browser test (`npx playwright test -g ON-01`).
 - **"Built-in engine is playing" note:** the Stockfish files are missing – run `npm run copy-engine` and reload. The game still works with the fallback engine.
 - **No sound:** click anywhere on the page first (browsers block audio until a user gesture) and check Settings.
 - **Need to show a result instantly:** use the Fool's mate sequence.

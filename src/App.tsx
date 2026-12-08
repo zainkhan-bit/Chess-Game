@@ -10,6 +10,8 @@ import { DifficultyScreen, type ColorChoice } from './screens/DifficultyScreen';
 import { GameScreen } from './screens/GameScreen';
 import { InstructionsScreen } from './screens/InstructionsScreen';
 import { MainMenuScreen } from './screens/MainMenuScreen';
+import { OnlineLobbyScreen, type OnlineTransport } from './screens/OnlineLobbyScreen';
+import { normalizeCode } from './net/protocol';
 import { ModeSelectScreen, type ModeChoice } from './screens/ModeSelectScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
 import { WelcomeScreen } from './screens/WelcomeScreen';
@@ -17,14 +19,21 @@ import { hasSavedGame } from './state/persistence';
 import { useSettings } from './state/settings';
 import { useChessGame } from './state/useChessGame';
 
-export type ScreenId = 'welcome' | 'menu' | 'mode' | 'difficulty' | 'game' | 'instructions' | 'settings';
+export type ScreenId = 'welcome' | 'menu' | 'mode' | 'difficulty' | 'online' | 'game' | 'instructions' | 'settings';
 
-export default function App({ aiFactory }: { aiFactory?: () => AiPlayer } = {}) {
+/** A shared invite link (?join=CODE) opens the online lobby with the code filled in. */
+function inviteCodeFromUrl(): string | null {
+  if (typeof location === 'undefined') return null;
+  return normalizeCode(new URLSearchParams(location.search).get('join') ?? '');
+}
+
+export default function App({ aiFactory, onlineTransport }: { aiFactory?: () => AiPlayer; onlineTransport?: OnlineTransport } = {}) {
+  const [inviteCode] = useState(inviteCodeFromUrl);
   const { settings } = useSettings();
   const game = useChessGame({ sound: settings.sound, aiFactory });
-  const [screen, setScreen] = useState<ScreenId>('welcome');
+  const [screen, setScreen] = useState<ScreenId>(inviteCode ? 'online' : 'welcome');
   const [returnTo, setReturnTo] = useState<ScreenId>('welcome');
-  const [modeChoice, setModeChoice] = useState<ModeChoice>({ mode: 'pvp', whiteName: 'Player 1', blackName: 'Player 2' });
+  const [modeChoice, setModeChoice] = useState<ModeChoice>({ mode: inviteCode ? 'online' : 'pvp', whiteName: 'Player 1', blackName: 'Player 2' });
   const [difficulty, setDifficulty] = useState<Difficulty>('medium');
 
   const openAside = (target: 'instructions' | 'settings') => {
@@ -76,6 +85,7 @@ export default function App({ aiFactory }: { aiFactory?: () => AiPlayer } = {}) 
               onNext={(c) => {
                 setModeChoice(c);
                 if (c.mode === 'pvp') startPvp(c);
+                else if (c.mode === 'online') setScreen('online');
                 else setScreen('difficulty');
               }}
             />
@@ -84,6 +94,21 @@ export default function App({ aiFactory }: { aiFactory?: () => AiPlayer } = {}) 
         {screen === 'difficulty' && (
           <ScreenTransition id="difficulty">
             <DifficultyScreen initial={difficulty} onBack={() => setScreen('mode')} onStart={startPvc} onHome={() => setScreen('welcome')} />
+          </ScreenTransition>
+        )}
+        {screen === 'online' && (
+          <ScreenTransition id="online">
+            <OnlineLobbyScreen
+              name={modeChoice.whiteName}
+              initialCode={inviteCode ?? ''}
+              transport={onlineTransport}
+              onBack={() => setScreen('mode')}
+              onHome={() => setScreen('welcome')}
+              onReady={(link, color, players) => {
+                game.startOnline(link, color, players);
+                setScreen('game');
+              }}
+            />
           </ScreenTransition>
         )}
         {screen === 'game' && (

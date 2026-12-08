@@ -74,6 +74,9 @@ Current versions of Chrome, Edge, Firefox or Safari with JavaScript and WebAssem
 33. FR-33 The system shall keep win/loss/draw statistics and allow them to be reset.
 34. FR-34 The system shall provide an Instructions screen explaining the rules and controls.
 35. FR-35 The board shall be operable with the keyboard (arrow keys and Enter/Space).
+36. FR-36 A player shall be able to create an online game and receive a short join code and invite link; another player on a different device shall be able to join by entering the code or opening the link.
+37. FR-37 In an online game, each move shall appear on both players' boards; a player may only move their own colour on their turn, and every received move shall be validated by the receiver.
+38. FR-38 In an online game, resignation and rematch (with colours swapped) shall be shared with the opponent, and a player shall be told when the opponent leaves.
 
 ### Functional requirements table
 
@@ -114,6 +117,9 @@ Current versions of Chrome, Edge, Firefox or Safari with JavaScript and WebAssem
 | FR-33 | Statistics | Low | Stats | UT-59…UT-61, ST-01 |
 | FR-34 | Instructions | Medium | UI | UI-01 |
 | FR-35 | Keyboard play | Medium | Chessboard | UI-04 |
+| FR-36 | Online game with join code / invite link | High | Online (net) | UT-62, IT-13, IT-17, ON-01, ON-02 |
+| FR-37 | Online move sync and validation | High | Online, Game state | UT-63, UT-64, IT-14, ON-01 |
+| FR-38 | Online resign, rematch, opponent left | Medium | Online, Game state | IT-15, IT-16, ON-01 |
 
 ## 2.3 Non-functional requirements
 
@@ -132,15 +138,17 @@ Current versions of Chrome, Edge, Firefox or Safari with JavaScript and WebAssem
 | NFR-11 | Reliability | No runtime errors during play | No console errors in a full game | UI-11 |
 | NFR-12 | Availability | Works offline once loaded; no server needed | Static build, engine bundled | Installation guide |
 | NFR-13 | Maintainability | Modular code, typed | TypeScript strict mode; modules per responsibility | `npm run typecheck` |
-| NFR-14 | Security/Privacy | No personal data leaves the device | No network calls except loading the app | Design review |
+| NFR-14 | Security/Privacy | No personal data is stored on a server | Offline modes make no network calls; online play sends only the chosen display name and moves, directly to the opponent's browser | Design review, UT-63 |
 | NFR-15 | Cost | No paid services | Only open-source dependencies | package.json |
 | NFR-16 | Robustness | Corrupt saved data does not crash the app | Corrupt saves are discarded | UT-58 |
+| NFR-17 | Robustness | Malformed or malicious network data cannot corrupt a game | Messages are schema-checked; moves validated by the rules engine; wrong ply/turn ignored | UT-63, IT-14 |
+| NFR-18 | Availability | Online play needs no server of our own | Free PeerJS signalling + WebRTC; deployable as a static site on Vercel | ON-01, Installation guide |
 
 ## 2.4 Use case model
 
 ![Use case diagram](diagrams/use-case.png)
 
-Actors: **Player** (one or two humans) and **Computer Opponent** (the AI module, a secondary actor).
+Actors: **Player** (one or two humans), **Computer Opponent** (the AI module, a secondary actor) and, for online play, a **Remote Player** on another device.
 
 ### Use case descriptions
 
@@ -212,6 +220,14 @@ Actors: **Player** (one or two humans) and **Computer Opponent** (the AI module,
 | Actor | Player |
 | Main flow | 1. Player opens Settings. 2. Changes hints, coordinates, last-move highlight, auto-queen, clock, sound, animations, app theme or board theme. 3. Changes apply immediately and are saved. |
 
+**UC-11 Play online with a code**
+| Field | Description |
+|---|---|
+| Actors | Host player, Guest player (on another device) |
+| Precondition | Both devices are online and have the app open |
+| Main flow | 1. Host chooses Play Online, picks a colour and clicks Create Game. 2. System shows a 6-character code and an invite link. 3. Host shares the code. 4. Guest chooses Play Online, enters the code and clicks Join Game (or opens the invite link). 5. Both games start with names and colours exchanged. 6. Players move in turn; each move appears on both boards. |
+| Alternative flows | 4a. Code is wrong → "No game found" message. 6a. A player resigns → both see the result. 6b. Game over → either player clicks Rematch; colours swap. 6c. A player closes the page → the other sees "Opponent left". |
+
 **UC-10 Read instructions**
 | Field | Description |
 |---|---|
@@ -236,3 +252,4 @@ Actors: **Player** (one or two humans) and **Computer Opponent** (the AI module,
 | US-12 | keyboard user | play without a mouse | the game is accessible | Arrow keys move focus, Enter selects/moves | FR-35 |
 | US-13 | player | play with a clock | I can practise timed games | 5 / 10 minute clocks, loss on timeout | FR-30 |
 | US-14 | player | track my results | I can see my progress | Wins/losses/draws on the main menu | FR-33 |
+| US-15 | player | play a friend on another device by sharing a code | we can play when we are not together | Create shows a 6-character code; friend enters it and the game starts on both devices | FR-36–FR-38 |

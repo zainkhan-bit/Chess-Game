@@ -35,7 +35,7 @@ export function recordResult(prev: Stats, config: GameConfig, outcome: GameOutco
     else if (outcome.winner === 'w') next.vsPlayer.whiteWins += 1;
     else next.vsPlayer.blackWins += 1;
   }
-  const mode = config.mode === 'pvc' ? `Player vs Computer (${config.difficulty})` : 'Player vs Player';
+  const mode = config.mode === 'pvc' ? `Player vs Computer (${config.difficulty})` : config.mode === 'online' ? 'Online game' : 'Player vs Player';
   next.lastGame = { summary: mode, detail: describeOutcome(outcome).detail, moves: Math.ceil(plies / 2) };
   return next;
 }

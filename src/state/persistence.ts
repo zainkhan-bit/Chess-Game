@@ -16,6 +16,8 @@ interface SavedGame {
 }
 
 export function saveGame(state: GameState) {
+  // Online games cannot be resumed without the opponent: never save them, and keep any earlier save.
+  if (state.config.mode === 'online') return;
   if (state.outcome || state.history.length === 0) {
     remove(KEY);
     return;

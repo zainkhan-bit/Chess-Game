@@ -13,10 +13,12 @@ interface Props {
   onPlayAgain: () => void;
   onReview: () => void;
   onMenu: () => void;
+  playAgainLabel?: string;
+  playAgainDisabled?: boolean;
 }
 
 /** Game Over screen (Figma 06): animated modal over the final position. */
-export function GameOverModal({ outcome, winnerName, moves, captures, durationText, onPlayAgain, onReview, onMenu }: Props) {
+export function GameOverModal({ outcome, winnerName, moves, captures, durationText, onPlayAgain, onReview, onMenu, playAgainLabel = 'Play Again', playAgainDisabled = false }: Props) {
   const { title, detail } = describeOutcome(outcome);
   const headline = outcome.winner ? `${winnerName} wins!` : 'Draw';
   return (
@@ -52,7 +54,7 @@ export function GameOverModal({ outcome, winnerName, moves, captures, durationTe
         <div className="mt-7 flex flex-wrap justify-center gap-2.5">
           <Button variant="ghost" onClick={onMenu}>Main Menu</Button>
           <Button variant="secondary" onClick={onReview}>Review Board</Button>
-          <Button variant="primary" onClick={onPlayAgain} autoFocus>Play Again</Button>
+          <Button variant="primary" onClick={onPlayAgain} disabled={playAgainDisabled} autoFocus data-testid="play-again">{playAgainLabel}</Button>
         </div>
       </motion.div>
     </motion.div>

@@ -3,7 +3,7 @@ import type { Color, PieceSymbol, Square } from 'chess.js';
 
 export type { Color, PieceSymbol, Square };
 
-export type GameMode = 'pvp' | 'pvc';
+export type GameMode = 'pvp' | 'pvc' | 'online';
 export type Difficulty = 'easy' | 'medium' | 'hard';
 export type PromotionPiece = 'q' | 'r' | 'b' | 'n';
 

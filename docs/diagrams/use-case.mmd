@@ -2,6 +2,7 @@ flowchart LR
   P(["Player (human)"])
   P2(["Second player"])
   AI(["Stockfish AI"])
+  RP(["Remote player (other device)"])
   subgraph System["Royal Gambit Chess Application"]
     UC1(["Start new game"])
     UC2(["Choose game mode"])
@@ -20,9 +21,17 @@ flowchart LR
     UC15(["View statistics"])
     UC16(["Compute AI move"])
     UC17(["Detect check, mate, draw"])
+    UC18(["Create online game and share code"])
+    UC19(["Join online game with code"])
+    UC20(["Sync moves, resign, rematch"])
   end
   P --- UC1 & UC2 & UC3 & UC4 & UC5 & UC6 & UC7 & UC8 & UC9 & UC10 & UC12 & UC13 & UC14 & UC15
   P2 --- UC4
+  P --- UC18
+  RP --- UC19
+  RP --- UC4
+  UC18 -. include .-> UC20
+  UC19 -. include .-> UC20
   UC4 -. include .-> UC17
   UC4 -. extend .-> UC11
   UC3 -. include .-> UC16

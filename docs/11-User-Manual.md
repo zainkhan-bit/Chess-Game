@@ -30,12 +30,34 @@ The statistics card shows your record against the computer, results between two 
 ![Game mode](screenshots/03-game-mode.png)
 
 - **Player vs Player** – two people take turns on the same device. Optionally type names for White and Black, then click **Start Game**.
+- **Play Online** – play a friend on another device. Click **Next**; see §11.4a.
 - **Player vs Computer** – click **Next**, then choose:
   - **Difficulty:** Easy (makes mistakes, good for beginners), Medium (solid club-level play), Hard (strong engine).
   - **Play as:** White, Random or Black. If you play Black, the computer moves first and the board is shown from your side.
   - Click **Start Game**.
 
 ![AI difficulty](screenshots/04-ai-difficulty.png)
+
+## 11.4a Playing online with a code
+
+![Online lobby](screenshots/11-online-lobby.png)
+
+**To host a game**
+1. Choose **Play Online** → **Next**, type your name.
+2. Pick your colour (White, Random or Black) and click **Create Game**.
+3. A 6-character code appears (for example `K7Q2MX`). Send it to your friend, or click **Copy invite link** and send the link.
+4. Keep the page open. The game starts as soon as your friend joins.
+
+**To join a game**
+1. Open the invite link (the code is filled in for you), **or** choose **Play Online** → **Next** and type the code under **Join a game**.
+2. Type your name and click **Join Game**.
+
+**During an online game**
+- The top bar shows which colour you play; the board is turned so your pieces are at the bottom.
+- You can only move on your turn; the status shows "Opponent's turn" while you wait.
+- Resigning ends the game for both players. When the game is over, either player can click **Rematch**; colours swap.
+- Online games have no clock, no undo, and are not saved. If either player closes the page or loses the connection, the other player sees **Opponent left**.
+- Both players need an internet connection. Some school or office networks block the peer-to-peer connection used for online play; if joining keeps failing, try a different network (e.g. mobile data).
 
 ## 11.4 The Game screen
 
@@ -127,3 +149,5 @@ The layout switches to one column: opponent card, board, your card, then the sta
 | No sound | Check that Sound effects is on in Settings and your device is not muted. Browsers only allow sound after you have clicked on the page |
 | "Continue Saved Game" is missing | Only unfinished games are saved. Finished games are not saved, and clearing browser data removes the save |
 | I can't move a piece | Make sure it is your turn (see the status badge) and, against the computer, wait until "AI thinking…" disappears |
+| "No game found with that code" | Check the code with your friend. The host must keep the lobby page open; if they closed it, they need to create a new game |
+| Online game says "Opponent left" | The other player closed the page or lost their connection. Go back to the menu and create a new game |

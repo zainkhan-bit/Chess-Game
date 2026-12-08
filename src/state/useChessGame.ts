@@ -7,9 +7,10 @@ import { Chess } from 'chess.js';
 import { createAiPlayer, randomLegalMove, type AiPlayer, type EngineKind } from '../ai/aiPlayer';
 import { capturedPieces, findKing, legalTargets, replay } from '../core/chessRules';
 import { trackPieces } from '../core/pieceTracking';
-import type { MoveInput, Square } from '../core/types';
+import type { Color, MoveInput, Square } from '../core/types';
 import { playSound } from '../audio/sound';
-import { canUndo, createGame, DEFAULT_CONFIG, gameReducer, isAiTurn, sideToMove, type GameConfig } from './gameReducer';
+import { canUndo, createGame, DEFAULT_CONFIG, gameReducer, isAiTurn, isRemoteTurn, sideToMove, type GameConfig } from './gameReducer';
+import type { Link } from '../net/link';
 import { clearSavedGame, loadSavedGame, saveGame } from './persistence';
 import { loadStats, recordResult, saveStats, type Stats } from './stats';
 
@@ -24,6 +25,12 @@ export function useChessGame(options: { sound: boolean; aiFactory?: () => AiPlay
   const aiRef = useRef<AiPlayer | null>(null);
   const soundRef = useRef(options.sound);
   soundRef.current = options.sound;
+  // ---- Online play ----
+  const linkRef = useRef<Link | null>(null);
+  const netGameRef = useRef(0);
+  const stateRef = useRef(state);
+  stateRef.current = state;
+  const [opponentConnected, setOpponentConnected] = useState(true);
 
   // ---- Derived data (single source of truth = move history) ----
   const chess = useMemo(() => replay(state.history), [state.history]);
@@ -125,11 +132,53 @@ export function useChessGame(options: { sound: boolean; aiFactory?: () => AiPlay
   }, [clockRunning]);
 
   // ---- Commands ----
+  const disconnect = useCallback(() => {
+    linkRef.current?.close();
+    linkRef.current = null;
+  }, []);
+
   const newGame = useCallback((config: GameConfig) => {
+    if (config.mode !== 'online') disconnect();
     if (config.mode === 'pvc') getAi();
     dispatch({ type: 'NEW_GAME', config });
     setActive(true);
-  }, [getAi]);
+  }, [getAi, disconnect]);
+
+  /**
+   * Starts an online game over an already-connected link. Incoming moves are validated by the
+   * reducer like local ones; moves for the wrong game, wrong ply or wrong side are ignored.
+   */
+  const startOnline = useCallback(
+    (link: Link, localColor: Color, players: Record<Color, string>) => {
+      if (linkRef.current !== link) disconnect();
+      linkRef.current = link;
+      netGameRef.current = 0;
+      setOpponentConnected(true);
+      const configFor = (color: Color): GameConfig => ({ mode: 'online', difficulty: 'medium', humanColor: color, players, timeControlMinutes: 0 });
+      dispatch({ type: 'NEW_GAME', config: configFor(localColor) });
+      setActive(true);
+      link.onMessage((msg) => {
+        if (linkRef.current !== link) return;
+        const s = stateRef.current;
+        const remote: Color = s.config.humanColor === 'w' ? 'b' : 'w';
+        if (msg.type === 'move') {
+          if (msg.game !== netGameRef.current || msg.ply !== s.history.length || sideToMove(s) !== remote) return;
+          dispatch({ type: 'MOVE', move: msg.move });
+          stateRef.current = gameReducer(s, { type: 'MOVE', move: msg.move });
+        } else if (msg.type === 'resign') {
+          if (msg.game === netGameRef.current) dispatch({ type: 'RESIGN', color: remote });
+        } else if (msg.type === 'rematch') {
+          if (msg.game <= netGameRef.current) return;
+          netGameRef.current = msg.game;
+          dispatch({ type: 'NEW_GAME', config: configFor(msg.senderColor === 'w' ? 'b' : 'w') });
+        }
+      });
+      link.onClose(() => {
+        if (linkRef.current === link) setOpponentConnected(false);
+      });
+    },
+    [disconnect],
+  );
 
   const resume = useCallback(() => {
     const saved = loadSavedGame();
@@ -142,13 +191,14 @@ export function useChessGame(options: { sound: boolean; aiFactory?: () => AiPlay
 
   const move = useCallback(
     (input: MoveInput): boolean => {
-      if (state.outcome || isAiTurn(state)) return false;
+      if (state.outcome || isAiTurn(state) || isRemoteTurn(state)) return false;
       const ok = legalTargets(chess, input.from).includes(input.to);
       if (!ok) {
         if (soundRef.current) playSound('illegal');
         return false;
       }
       dispatch({ type: 'MOVE', move: input });
+      if (state.config.mode === 'online') linkRef.current?.send({ type: 'move', game: netGameRef.current, ply: state.history.length, move: input });
       return true;
     },
     [chess, state],
@@ -156,7 +206,7 @@ export function useChessGame(options: { sound: boolean; aiFactory?: () => AiPlay
 
   const targetsFor = useCallback(
     (square: Square): Square[] => {
-      if (state.outcome || isAiTurn(state)) return [];
+      if (state.outcome || isAiTurn(state) || isRemoteTurn(state)) return [];
       const piece = chess.get(square);
       if (!piece || piece.color !== turn) return [];
       return legalTargets(chess, square);
@@ -164,7 +214,27 @@ export function useChessGame(options: { sound: boolean; aiFactory?: () => AiPlay
     [chess, state, turn],
   );
 
-  const leave = useCallback(() => setActive(false), []);
+  const leave = useCallback(() => {
+    setActive(false);
+    disconnect();
+  }, [disconnect]);
+  useEffect(() => () => linkRef.current?.close(), []);
+
+  const online = state.config.mode === 'online';
+  const restart = () => {
+    if (!online) return dispatch({ type: 'RESTART' });
+    if (!linkRef.current || linkRef.current.closed || !state.outcome) return;
+    netGameRef.current += 1;
+    // Colours swap for the rematch.
+    const mine: Color = state.config.humanColor === 'w' ? 'b' : 'w';
+    linkRef.current.send({ type: 'rematch', game: netGameRef.current, senderColor: mine });
+    dispatch({ type: 'NEW_GAME', config: { ...state.config, humanColor: mine } });
+  };
+  const resign = () => {
+    const color = state.config.mode === 'pvp' ? turn : state.config.humanColor;
+    if (online) linkRef.current?.send({ type: 'resign', game: netGameRef.current });
+    dispatch({ type: 'RESIGN', color });
+  };
   const abandonSaved = useCallback(() => clearSavedGame(), []);
 
   return {
@@ -182,6 +252,13 @@ export function useChessGame(options: { sound: boolean; aiFactory?: () => AiPlay
     stats,
     canUndo: canUndo(state) && !aiThinking,
     isAiTurn: isAiTurn(state),
+    isRemoteTurn: isRemoteTurn(state),
+    /** Whether the local player may move now (not the computer's or the online opponent's turn). */
+    localCanMove: !state.outcome && !isAiTurn(state) && !isRemoteTurn(state) && (!online || opponentConnected),
+    online,
+    opponentConnected,
+    canRestart: !online || (!!state.outcome && opponentConnected),
+    startOnline,
     targetsFor,
     move,
     newGame,
@@ -189,8 +266,8 @@ export function useChessGame(options: { sound: boolean; aiFactory?: () => AiPlay
     leave,
     abandonSaved,
     undo: () => dispatch({ type: 'UNDO' }),
-    restart: () => dispatch({ type: 'RESTART' }),
-    resign: () => dispatch({ type: 'RESIGN', color: state.config.mode === 'pvc' ? state.config.humanColor : turn }),
+    restart,
+    resign,
     flip: () => dispatch({ type: 'FLIP' }),
     resetStats: () => {
       const empty = { ...loadStats(), gamesPlayed: 0, vsComputer: { wins: 0, losses: 0, draws: 0 }, vsPlayer: { whiteWins: 0, blackWins: 0, draws: 0 }, lastGame: null };

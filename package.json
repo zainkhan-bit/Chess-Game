@@ -23,6 +23,7 @@
     "@fontsource/playfair-display": "^5.3.1",
     "chess.js": "^1.4.0",
     "framer-motion": "^15.0.1",
+    "peerjs": "^1.5.5",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "stockfish": "^19.0.1"
@@ -40,12 +41,13 @@
     "@vitest/coverage-v8": "^5.1.2",
     "jsdom": "^31.0.1",
     "oxlint": "^1.94.0",
+    "peer": "^1.0.2",
     "tailwindcss": "^4.3.5",
     "typescript": "~7.0.2",
     "vite": "^8.4.0",
     "vitest": "^5.1.2"
   },
-  "description": "Royal Gambit \u2013 SDLC chess game (React, TypeScript, chess.js, Stockfish)",
+  "description": "Royal Gambit – SDLC chess game (React, TypeScript, chess.js, Stockfish)",
   "engines": {
     "node": ">=20.19"
   }

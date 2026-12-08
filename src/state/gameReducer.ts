@@ -12,7 +12,7 @@ import { detectOutcome, hasMatingMaterial, replay, tryMove } from '../core/chess
 export interface GameConfig {
   mode: GameMode;
   difficulty: Difficulty;
-  /** Colour played by the human in Player-vs-Computer mode. */
+  /** Colour played by the local human in Player-vs-Computer and Online modes. */
   humanColor: Color;
   players: Record<Color, string>;
   /** Minutes per side, or 0 for no clock. */
@@ -56,7 +56,7 @@ export function createGame(config: GameConfig, gameId = 1): GameState {
     history: [],
     outcome: null,
     clocks: ms > 0 ? { w: ms, b: ms } : null,
-    orientation: config.mode === 'pvc' ? config.humanColor : 'w',
+    orientation: config.mode === 'pvp' ? 'w' : config.humanColor,
   };
 }
 
@@ -66,8 +66,14 @@ export function isAiTurn(state: GameState): boolean {
   return state.config.mode === 'pvc' && !state.outcome && sideToMove(state) !== state.config.humanColor;
 }
 
+/** Online: it is the remote player's turn, so the local player must wait. */
+export function isRemoteTurn(state: GameState): boolean {
+  return state.config.mode === 'online' && !state.outcome && sideToMove(state) !== state.config.humanColor;
+}
+
 export function canUndo(state: GameState): boolean {
   if (state.outcome || state.history.length === 0) return false;
+  if (state.config.mode === 'online') return false; // take-backs are not supported online
   if (state.config.mode === 'pvc') {
     // Need at least one human move on the board to go back to.
     const humanMoves = state.history.filter((m) => m.color === state.config.humanColor).length;

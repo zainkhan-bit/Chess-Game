@@ -15,6 +15,7 @@
 | Engine | stockfish (npm), `stockfish-19-lite-single` WASM | 19 | Strong open-source engine, runs offline in a worker |
 | Fonts | @fontsource/inter, @fontsource/playfair-display | 5 | Self-hosted fonts, no external requests |
 | Tests | Vitest + Testing Library + jsdom; Playwright | 5 / 1.65 | Unit/integration and real-browser UI/system tests |
+| Online play | PeerJS (+ `peer` PeerServer for tests) | 1.5 / 1.0 | WebRTC data channels with free signalling, no server of our own |
 | Lint | oxlint | 1.9 | Fast linting with React rules |
 
 ## 9.2 Project structure
@@ -30,6 +31,7 @@ chess-game/
 │   ├── core/                  # DOMAIN: rules wrapper, piece tracking, notation, types
 │   ├── ai/                    # AI: Stockfish worker, fallback engine, UCI, difficulty
 │   ├── state/                 # reducer, controller hook, settings, persistence, stats
+│   ├── net/                   # ONLINE: join codes, message protocol, PeerJS link
 │   ├── audio/sound.ts         # Web Audio sound effects
 │   ├── components/ui/         # design-system components
 │   ├── components/board/      # chessboard + promotion dialog
@@ -37,9 +39,9 @@ chess-game/
 │   ├── screens/               # the 8 screens (Game Over is a modal in GameScreen)
 │   └── assets/pieces/         # Cburnett SVG pieces
 ├── tests/
-│   ├── unit/                  # UT-01 … UT-61
-│   ├── integration/           # IT-01 … IT-12
-│   └── e2e/                   # UI-01 … UI-11, ST-01 … ST-04, screenshot capture
+│   ├── unit/                  # UT-01 … UT-66
+│   ├── integration/           # IT-01 … IT-17
+│   └── e2e/                   # UI-01 … UI-11, ST-01 … ST-04, ON-01 … ON-02, PERF-01 … 03, screenshots
 └── docs/                      # this documentation
 ```
 
@@ -94,6 +96,15 @@ React needs a stable `key` per piece to animate it from one square to another. `
 - Screens use only design-system components (`Button`, `Card`, `Badge`, `Toggle`, `Segmented`, `ModeCard`, `TopBar`).
 - The Game screen is responsive: a two-column layout on desktop (board height limited by the viewport) and a single column on phones.
 
+### Online play (`src/net/*`, `OnlineLobbyScreen.tsx`)
+- **Join code:** 6 characters from an alphabet without look-alikes (no 0/O, 1/I/L). The host registers the PeerJS id `royal-gambit-v1-<CODE>` with the signalling server; if the id is taken a new code is drawn.
+- **Connection:** PeerJS opens a WebRTC data channel between the two browsers. The free public PeerJS server is used for signalling and its free TURN relays help when direct connection is impossible. `VITE_PEER_*` environment variables switch to a self-hosted PeerServer (the end-to-end tests use a local one).
+- **Handshake:** guest → `hello {name, version}`; host → `start {hostName, guestColor, version}`. Different versions are refused with a message.
+- **Sync:** a local move is applied, then sent as `move {game, ply, move}`. The receiver checks the game number, that `ply` equals its history length and that it is the remote side's turn, then dispatches it through the same reducer, which re-validates it. Resign and rematch (colours swap) are messages too.
+- **Liveness:** `bye` on page close, and a `ping` every 3 s; 12 s of silence marks the opponent as gone.
+- **Rules for online games:** no clock, no undo, not saved (an earlier saved offline game is kept), statistics recorded under player-vs-player results.
+- **Testability:** the lobby and controller depend only on the `Link` interface, so integration tests connect two complete app instances with `createMemoryLinkPair()`.
+
 ### Settings, persistence, sound
 - `settings.tsx` stores preferences in localStorage and sets `data-theme`, `data-board`, `data-motion` on the `<html>` element; CSS variables change accordingly.
 - `persistence.ts` saves `{version, config, moves, clocks, orientation}` and restores by replaying the moves through chess.js, so an edited save cannot create an illegal position. Finished or corrupt saves are discarded.
@@ -103,7 +114,7 @@ React needs a stable `key` per piece to animate it from one square to another. `
 - TypeScript strict mode; `npm run typecheck` passes with no errors.
 - Domain code (`core/`, `ai/`, `state/gameReducer.ts`) has no React imports and is fully unit-tested.
 - Domain, state and AI files start with a comment describing their module and responsibility.
-- `npm run lint` (oxlint) reports 0 errors and 15 warnings (React Compiler-style advice such as "setState in effect" and "fast-refresh exports"). They do not affect behaviour and are listed as technical debt in the testing report.
+- `npm run lint` (oxlint) reports 0 errors and 17 warnings (React Compiler-style advice such as "setState in effect" and "fast-refresh exports"). They do not affect behaviour and are listed as technical debt in the testing report.
 
 ## 9.5 Build output
 `npm run build` type-checks and creates `dist/` (~3.6 MB including the 1.8 MB Stockfish WASM and fonts). The main JS bundle is 477 kB (152 kB gzipped). Because `base` is `./`, `dist/` can be served from any static host or sub-folder.
@@ -116,3 +127,4 @@ React needs a stable `key` per piece to animate it from one square to another. `
 | Chess piece SVGs ("Cburnett" set) | Colin M.L. Burnett | CC BY-SA 3.0 / GPL / BSD |
 | Inter, Playfair Display | Rasmus Andersson; Claus Eggers Sørensen | SIL OFL 1.1 |
 | React, Vite, Tailwind CSS, Framer Motion | respective authors | MIT |
+| PeerJS, PeerServer | PeerJS contributors | MIT |

@@ -1,0 +1,61 @@
+import { expect, test, type Page } from '@playwright/test';
+import { clickMove, dragMove } from './helpers';
+
+async function openLobby(page: Page, name: string) {
+  await page.goto('./');
+  await page.getByTestId('play-now').click();
+  await page.getByTestId('menu-new-game').click();
+  await page.getByTestId('mode-online').click();
+  await page.getByTestId('mode-next').click();
+  await page.locator('#online-name').fill(name);
+}
+
+test('ON-01 two browsers play online with a join code (real WebRTC via PeerJS)', async ({ browser }) => {
+  const hostCtx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const guestCtx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const host = await hostCtx.newPage();
+  const guest = await guestCtx.newPage();
+
+  await openLobby(host, 'Zain');
+  await host.getByRole('radiogroup', { name: 'You play' }).getByRole('radio', { name: 'White' }).click();
+  await host.getByTestId('online-create').click();
+  const code = (await host.getByTestId('online-code').innerText()).trim();
+  expect(code).toMatch(/^[A-Z2-9]{6}$/);
+
+  await openLobby(guest, 'Sameer');
+  await guest.getByTestId('join-code').fill(code.toLowerCase());
+  await guest.getByTestId('online-join').click();
+
+  await expect(host.getByText('Online game · you play White')).toBeVisible({ timeout: 20_000 });
+  await expect(guest.getByText('Online game · you play Black')).toBeVisible({ timeout: 20_000 });
+  await expect(host.getByText('Sameer')).toBeVisible();
+
+  // Fool's mate across the network, mixing click and drag.
+  await clickMove(host, 'f2', 'f3');
+  await expect(guest.getByTestId('move-history')).toContainText('f3');
+  await dragMove(guest, 'e7', 'e5');
+  await expect(host.getByTestId('move-history')).toContainText('e5');
+  await clickMove(host, 'g2', 'g4');
+  await expect(guest.getByTestId('move-history')).toContainText('g4');
+  await clickMove(guest, 'd8', 'h4');
+  await expect(host.getByTestId('game-over')).toContainText('Sameer wins!');
+  await expect(guest.getByTestId('game-over')).toContainText('Sameer wins!');
+
+  // Rematch swaps colours.
+  await host.getByTestId('play-again').click();
+  await expect(host.getByText('Online game · you play Black')).toBeVisible();
+  await expect(guest.getByText('Online game · you play White')).toBeVisible();
+
+  // Closing one browser tab is noticed by the other.
+  await guest.close({ runBeforeUnload: true });
+  await expect(host.getByRole('status')).toContainText('Opponent left', { timeout: 20_000 });
+  await hostCtx.close();
+  await guestCtx.close();
+});
+
+test('ON-02 invite link opens the lobby with the code filled in; unknown code shows an error', async ({ page }) => {
+  await page.goto('./?join=k7q2mx');
+  await expect(page.getByTestId('join-code')).toHaveValue('K7Q2MX');
+  await page.getByTestId('online-join').click();
+  await expect(page.getByTestId('join-error')).toContainText('No game found', { timeout: 25_000 });
+});

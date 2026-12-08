@@ -1,21 +1,22 @@
 # 10. Testing Report
 
 **Project:** Royal Gambit · **Team:** Zain Khan (66157), Sameer Abdullah (64860)
-**Test run date:** 8 December 2026 · **Build:** v1.0.0 · **Environment:** Linux, Node.js 22, Google Chrome (headless, via Playwright 1.65), jsdom (Vitest 5)
+**Test run date:** 8 December 2026 (online play added and re-tested the same day) · **Build:** v1.0.0 · **Environment:** Linux, Node.js 22, Google Chrome (headless, via Playwright 1.65), jsdom (Vitest 5)
 
 ## 10.1 Summary
 
 | Level | Tool | Test cases | Passed | Failed | Command |
 |---|---|---|---|---|---|
-| Unit | Vitest | 61 (UT-01 … UT-61) | 61 | 0 | `npm test` |
-| Integration | Vitest + Testing Library (jsdom) | 12 (IT-01 … IT-12) | 12 | 0 | `npm test` |
+| Unit | Vitest | 66 (UT-01 … UT-66) | 66 | 0 | `npm test` |
+| Integration | Vitest + Testing Library (jsdom) | 17 (IT-01 … IT-17) | 17 | 0 | `npm test` |
 | UI (end-to-end, real browser) | Playwright + Chrome | 11 (UI-01 … UI-11) | 11 | 0 | `npm run test:e2e` |
 | System (end-to-end scenarios) | Playwright + Chrome | 4 (ST-01 … ST-04) | 4 | 0 | `npm run test:e2e` |
+| Online play (two real browsers) | Playwright + Chrome + local PeerJS server | 2 (ON-01, ON-02) | 2 | 0 | `npm run test:e2e` |
 | Performance | Playwright + Chrome | 3 (PERF-01 … PERF-03) | 3 | 0 | `npm run test:e2e` |
 | Screenshot capture | Playwright | 1 | 1 | 0 | `npm run screenshots` |
-| **Total automated** | | **92** | **92** | **0** | |
+| **Total automated** | | **104** | **104** | **0** | |
 
-Also run: `npm run typecheck` (0 errors), `npm run build` (succeeds), `npm run lint` (0 errors, 15 warnings – see §10.10, L-05).
+Also run: `npm run typecheck` (0 errors), `npm run build` (succeeds), `npm run lint` (0 errors, 17 warnings – see §10.10, L-05).
 
 "Actual Result: As expected" in the tables below means the automated assertions for that case passed in the final run on the date above. Every case is an automated test whose ID appears in its name, so any row can be re-run, e.g. `npx vitest run -t "UT-19"` or `npx playwright test -g "ST-02"`.
 
@@ -37,16 +38,17 @@ Measured with `npm run test:coverage` (V8 coverage).
 | Folder | Statements | Branches | Functions | Lines |
 |---|---|---|---|---|
 | `src/core` (rules, validation, tracking, notation) | 97.1 % | 88.0 % | 100 % | 98.7 % |
-| `src/state` (reducer, persistence, stats, settings, controller) | 87.1 % | 82.4 % | 83.1 % | 91.8 % |
-| `src/components/ui` | 85.7 % | 80.6 % | 78.6 % | 85.7 % |
-| `src/components/game` | 80.0 % | 78.3 % | 88.9 % | 80.0 % |
-| `src/components/board` | 59.0 % | 56.6 % | 63.3 % | 61.7 % |
-| `src/screens` | 77.6 % | 77.2 % | 55.8 % | 77.9 % |
+| `src/state` (reducer, persistence, stats, settings, controller) | 89.1 % | 83.5 % | 86.4 % | 93.4 % |
+| `src/components/ui` | 90.5 % | 80.6 % | 85.7 % | 90.5 % |
+| `src/components/game` | 80.0 % | 79.2 % | 88.9 % | 80.0 % |
+| `src/screens` | 77.5 % | 77.7 % | 58.3 % | 78.7 % |
+| `src/components/board` | 59.0 % | 59.7 % | 63.3 % | 61.7 % |
 | `src/ai` | 60.4 % | 61.4 % | 42.9 % | 58.5 % |
+| `src/net` (online play) | 44.1 % | 50.4 % | 38.5 % | 44.0 % |
 | `src/audio` | 15.0 % | 26.7 % | 40.0 % | 11.4 % |
-| **All files** | **73.6 %** | **73.1 %** | **66.0 %** | **74.8 %** |
+| **All files** | **70.6 %** | **72.2 %** | **63.0 %** | **72.1 %** |
 
-Notes: the rules core exceeds the 90 % target in NFR-10. `src/ai/stockfishEngine.ts` and `src/audio/sound.ts` need a real Web Worker / Web Audio, which jsdom does not provide, so they are covered by the browser tests (UI-06, UI-07, ST-03) instead; that browser coverage is not included in these numbers. Board drag-and-drop and keyboard code depends on real pointer events and layout, so it is exercised in Chrome (UI-02, UI-03, UI-04, UI-09, ST-01) rather than in jsdom; the Settings and Instructions screens are likewise exercised mainly by UI-01 and UI-08.
+Notes: the rules core exceeds the 90 % target in NFR-10. `src/ai/stockfishEngine.ts` and `src/audio/sound.ts` need a real Web Worker / Web Audio, which jsdom does not provide, so they are covered by the browser tests (UI-06, UI-07, ST-03) instead; likewise `src/net/peerLink.ts` needs real WebRTC and is covered by ON-01 and ON-02, while the protocol and in-memory link are unit-tested; that browser coverage is not included in these numbers. Board drag-and-drop and keyboard code depends on real pointer events and layout, so it is exercised in Chrome (UI-02, UI-03, UI-04, UI-09, ST-01) rather than in jsdom; the Settings and Instructions screens are likewise exercised mainly by UI-01 and UI-08.
 
 ## 10.4 Unit tests
 
@@ -113,6 +115,11 @@ Notes: the rules core exceeds the 90 % target in NFR-10. `src/ai/stockfishEngine
 | UT-59 | PvC statistics | Record win, loss, draw | Counters 1/1/1 | As expected | Pass |
 | UT-60 | PvP statistics by colour | Record White and Black wins | whiteWins/blackWins updated | As expected | Pass |
 | UT-61 | Statistics persist | Save, reload from storage | Same counters | As expected | Pass |
+| UT-62 | Join codes and input normalisation | Generate 200 codes; normalise ' k7q-2mx '; reject short code and code with 0 | Codes are 6 unambiguous characters; input becomes 'K7Q2MX'; invalid codes rejected | As expected | Pass |
+| UT-63 | Incoming network messages validated | parseMessage with valid move, off-board square, negative ply, promotion to king, long name, unknown type, raw string | Valid move accepted; all malformed messages rejected; names cut to 20 characters | As expected | Pass |
+| UT-64 | Online turn rules | Online game as Black; remote move e4; try UNDO | Local player waits on White's turn; board shown from Black's side; undo unavailable | As expected | Pass |
+| UT-65 | Online games are not saved | Save a PvP game, then play and save an online game | Saved PvP game still there; online game not saved | As expected | Pass |
+| UT-66 | Message link ordering, buffering, closing | Send two messages before a listener exists; close one end | Messages delivered in order once subscribed; other end notified of close | As expected | Pass |
 
 ## 10.5 Integration tests
 
@@ -130,6 +137,11 @@ Notes: the rules core exceeds the 90 % target in NFR-10. `src/ai/stockfishEngine
 | IT-10 | Resign with confirmation | Resign → Confirm | Game Over, opponent wins | As expected | Pass |
 | IT-11 | Computer replies; undo takes back both plies | PvC with fake engine; move; Undo | AI reply appears; Undo returns to start | As expected | Pass |
 | IT-12 | Resume saved game from menu | Play moves, go to menu, Continue | Same position and history | As expected | Pass |
+| IT-13 | Create a code and join with it | Two app instances on an in-memory network; host creates game as White; guest enters the code in lower case | Both games start; host plays White, guest Black; each sees the other's name | As expected | Pass |
+| IT-14 | Moves sync and turn enforcement | Guest tries to move first; host plays e4; host tries a second move; guest plays e5 | Out-of-turn moves ignored; each move appears on both boards; Undo disabled | As expected | Pass |
+| IT-15 | Online checkmate and rematch | Play Fool's mate across both apps; guest clicks Rematch | Both see 'Sameer wins!'; rematch starts on both with colours swapped | As expected | Pass |
+| IT-16 | Online resignation and opponent leaving | Guest resigns, then leaves to the menu | Host sees the win; Rematch button reads 'Opponent left' and is disabled; status says the opponent has left | As expected | Pass |
+| IT-17 | Invalid and unknown codes | Enter 'ABC'; then 'ZZZZZZ' | '6 letters' hint; then 'No game found' error | As expected | Pass |
 
 ## 10.6 UI tests
 
@@ -156,6 +168,15 @@ Notes: the rules core exceeds the 90 % target in NFR-10. `src/ai/stockfishEngine
 | ST-03 | PvC full game vs Easy | Human plays random legal moves (with promotion) until the game ends | Game reaches a finished result; Game Over shown | As expected | Pass |
 | ST-04 | Save and resume across reload | Play 2 moves; reload page; Continue Saved Game; continue playing | Same position restored and play continues | As expected | Pass |
 
+## 10.7b Online play tests
+
+These run two separate browser contexts (two independent players) against the production build. Signalling uses a PeerJS server started locally by the test runner, because the build machine cannot reach the public PeerJS server; the WebRTC connection between the two browsers is real.
+
+| Test Case ID | Test Scenario | Steps | Expected Result | Actual Result | Pass/Fail |
+|---|---|---|---|---|---|
+| ON-01 | Two real browsers play online with a code | Two separate browser contexts; host creates a game (White), guest joins with the code; Fool's mate by click and drag; host clicks Rematch; guest closes the tab | Real WebRTC connection via PeerJS; names and colours exchanged; moves sync; both see the result; rematch swaps colours; host sees 'Opponent left' | As expected | Pass |
+| ON-02 | Invite link and unknown code | Open ./?join=k7q2mx; click Join | Lobby opens with code 'K7Q2MX' filled in; 'No game found' error | As expected | Pass |
+
 ## 10.7a Performance tests (NFR-02)
 
 Time from the human move to the computer's reply appearing in the move history, measured in headless Chrome on the build machine over three consecutive moves. The time includes the deliberate 450 ms minimum "thinking" delay and the move animation.
@@ -177,6 +198,7 @@ These were not automated. They should be checked by a person during the demonstr
 | MT-01 | Sound effects | Play a move, a capture, castle, give check, finish a game; then turn Sound off in Settings | Distinct short sounds for each event; silence when off | Not verified by ear in the build environment (headless browser has no audio output). Sound code runs without errors in UI-11. | Not executed |
 | MT-02 | Touch drag on a real phone or tablet | Open the app on a touch device and drag a piece | Piece follows finger and drops | Drag uses Pointer Events (covers touch); verified only with mouse events and a phone-sized viewport (UI-09) | Not executed |
 | MT-03 | Other browsers (Firefox, Safari, Edge) | Open and play a short game | Same behaviour as Chrome | Automated tests ran in Chrome only | Not executed |
+| MT-04 | Online play over the internet on the deployed site | Open the Vercel URL on two devices on different networks (e.g. laptop on Wi-Fi, phone on mobile data); create and join a game | Connection within a few seconds; moves sync | Automated online tests used a local signalling server on one machine; the public PeerJS server and cross-network connections were not reachable from the build environment | Not executed |
 
 ## 10.9 Defects found and fixed
 
@@ -188,6 +210,7 @@ These were not automated. They should be checked by a person during the demonstr
 | BUG-04 | Visual review (mobile) | Logo text wrapped on 390 px screens | Fixed 28 px word-mark | Responsive size and `whitespace-nowrap` | Screenshot 10 re-captured |
 | BUG-05 | Code review | Move counter said "1 plies" | Missing singular form | Pluralisation for ply/plies and move/moves | Visual check |
 | BUG-06 | ST-02 (intermittent) | The stalemate system test occasionally failed with 17 of 19 plies played | Test clicked the next move while the previous move was still animating; a click on a moving piece was lost. A person waits for the piece to land, so this was a test timing issue, not an app defect | The test now waits for the ply counter to update after each move (`data-testid="ply-count"`) | ST-02 passed 3 times in a row, then in the full run |
+| BUG-07 | ON-01 | When the opponent closed their browser tab, the other player was never told | WebRTC does not reliably report a closed peer | The app now sends a goodbye message when the page closes, and a heartbeat every 3 s marks the opponent as gone after 12 s of silence | ON-01 passes |
 
 ## 10.10 Known limitations and technical debt
 
@@ -197,9 +220,11 @@ These were not automated. They should be checked by a person during the demonstr
 | L-02 | No draw offers between players | Players must resign or play on | Add "Offer draw" |
 | L-03 | Stockfish "lite" network is weaker than full Stockfish | Hard level is still far stronger than a beginner; it is not full-strength Stockfish | Offer the full build for hosts with cross-origin isolation |
 | L-04 | Difficulty strength not calibrated to Elo | Labels are relative (Easy < Medium < Hard) | Calibrate with engine-vs-engine matches |
-| L-05 | 15 lint warnings (React Compiler advice: setState in effects, refs read during render, fast-refresh exports) | None observed in behaviour or tests | Refactor the controller hook to derive more state during render |
+| L-05 | 17 lint warnings (React Compiler advice: setState in effects, refs read during render, fast-refresh exports) | None observed in behaviour or tests | Refactor the controller hook to derive more state during render |
 | L-06 | PGN export exists in code (`toPgn`) but has no button in the UI | Not user-visible | Add "Copy PGN" to the Game Over screen |
 | L-07 | Automated browser tests only in Chrome | Other browsers rely on standard APIs but are untested (MT-03) | Add Firefox/WebKit projects to Playwright |
+| L-08 | Online play depends on the free public PeerJS signalling server and its free relay (TURN) servers | If that service is down, online games cannot start (other modes still work). Some strict corporate/university networks block WebRTC | Run your own PeerServer (supported via `VITE_PEER_HOST`) |
+| L-09 | Online games are untimed, have no take-backs, and cannot be resumed after a disconnect | Keeps both boards consistent without a server | Add a server-side game record |
 
 ## 10.11 Requirements coverage
 
@@ -209,8 +234,8 @@ Every functional requirement except FR-31 (sound, manual check MT-01) is covered
 
 ```bash
 npm install
-npm test                     # unit + integration (73 tests)
+npm test                     # unit + integration (83 tests)
 npm run test:coverage        # with coverage report in coverage/
 npx playwright install chromium   # once, or set CHROME_PATH to an installed Chrome
-npm run test:e2e             # UI + system tests (builds the app first)
+npm run test:e2e             # UI, system, online and performance tests (builds the app first, starts a local PeerJS server)
 ```

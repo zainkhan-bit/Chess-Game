@@ -46,7 +46,9 @@ export function GameScreen({ game, onMenu, onSettings }: { game: ChessGameContro
   }, [outcome]);
 
   const targets = useMemo(() => (selected ? game.targetsFor(selected) : []), [selected, game]);
-  const humanCanMove = !outcome && !game.isAiTurn;
+  const humanCanMove = game.localCanMove;
+  const online = game.online;
+  const rematchLabel = online ? (game.opponentConnected ? 'Rematch' : 'Opponent left') : 'Play Again';
   const canDrag = (sq: Square) => humanCanMove && chess.get(sq)?.color === turn;
 
   const attemptMove = (from: Square, to: Square): boolean => {
@@ -91,7 +93,15 @@ export function GameScreen({ game, onMenu, onSettings }: { game: ChessGameContro
     const d = describeOutcome(outcome);
     tone = outcome.winner ? 'win' : 'draw';
     badge = d.title;
-    statusText = d.detail;
+    statusText = online && !game.opponentConnected ? `${d.detail} Your opponent has left.` : d.detail;
+  } else if (online && !game.opponentConnected) {
+    tone = 'check';
+    badge = 'Opponent left';
+    statusText = 'The connection to your opponent was lost. Return to the menu to start a new online game.';
+  } else if (online && game.isRemoteTurn) {
+    tone = 'info';
+    badge = "Opponent's turn";
+    statusText = inCheck ? `You gave check. Waiting for ${name(turn)} to move…` : `Waiting for ${name(turn)} to move…`;
   } else if (aiThinking) {
     tone = 'info';
     badge = 'AI thinking…';
@@ -118,7 +128,7 @@ export function GameScreen({ game, onMenu, onSettings }: { game: ChessGameContro
     />
   );
 
-  const modeLabel = config.mode === 'pvc' ? `Player vs Computer · ${DIFFICULTIES[config.difficulty].label}` : 'Player vs Player';
+  const modeLabel = config.mode === 'pvc' ? `Player vs Computer · ${DIFFICULTIES[config.difficulty].label}` : online ? `Online game · you play ${config.humanColor === 'w' ? 'White' : 'Black'}` : 'Player vs Player';
   const duration = Math.max(0, Math.round(((endedAt ?? Date.now()) - startedAt.current) / 1000));
   const durationText = `${Math.floor(duration / 60)}:${String(duration % 60).padStart(2, '0')}`;
 
@@ -173,11 +183,11 @@ export function GameScreen({ game, onMenu, onSettings }: { game: ChessGameContro
           <div className="grid grid-cols-3 gap-2">
             <Button variant="secondary" size="sm" onClick={game.undo} disabled={!game.canUndo} data-testid="btn-undo" title="Take back the last move">Undo</Button>
             <Button variant="secondary" size="sm" onClick={game.flip} data-testid="btn-flip" title="Rotate the board">Flip</Button>
-            <Button variant="secondary" size="sm" onClick={game.restart} data-testid="btn-restart" title="Start this match again">Restart</Button>
+            <Button variant="secondary" size="sm" onClick={game.restart} disabled={!game.canRestart} data-testid="btn-restart" title={online ? 'Available when the game is over' : 'Start this match again'}>{online ? 'Rematch' : 'Restart'}</Button>
           </div>
           {outcome ? (
             <div className="grid grid-cols-2 gap-2">
-              <Button variant="primary" onClick={game.restart}>Play Again</Button>
+              <Button variant="primary" onClick={game.restart} disabled={!game.canRestart}>{rematchLabel}</Button>
               <Button variant="secondary" onClick={() => setReviewing(false)} disabled={!reviewing}>Show Result</Button>
             </div>
           ) : confirmResign ? (
@@ -186,7 +196,7 @@ export function GameScreen({ game, onMenu, onSettings }: { game: ChessGameContro
               <Button variant="secondary" onClick={() => setConfirmResign(false)}>Cancel</Button>
             </div>
           ) : (
-            <Button variant="danger" fullWidth onClick={() => setConfirmResign(true)} disabled={state.history.length === 0 || (config.mode === 'pvc' && game.isAiTurn)} data-testid="btn-resign">
+            <Button variant="danger" fullWidth onClick={() => setConfirmResign(true)} disabled={state.history.length === 0 || (config.mode === 'pvc' && game.isAiTurn) || (online && !game.opponentConnected)} data-testid="btn-resign">
               Resign
             </Button>
           )}
@@ -205,6 +215,8 @@ export function GameScreen({ game, onMenu, onSettings }: { game: ChessGameContro
             captures={captured.w.length + captured.b.length}
             durationText={durationText}
             onPlayAgain={game.restart}
+            playAgainLabel={rematchLabel}
+            playAgainDisabled={!game.canRestart}
             onReview={() => setReviewing(true)}
             onMenu={onMenu}
           />

@@ -13,10 +13,11 @@ A phase is marked **Complete** only when its deliverables exist in the repositor
 | 3 | UI/UX design (Figma) | ✅ Complete | [Figma file](https://www.figma.com/design/ejFqNkEdtjbYU6qj0lznAF) (design system + 8 screens), [exports](docs/design/figma-exports/), [08-UI-UX-Design.md](docs/08-UI-UX-Design.md) |
 | 4 | System design | ✅ Complete | [06-System-Design.md](docs/06-System-Design.md), [07-UML-Diagrams.md](docs/07-UML-Diagrams.md), [diagrams/](docs/diagrams/) (9 diagrams, source + PNG + SVG) |
 | 5 | Implementation | ✅ Complete | `src/` – all required features and extras; [09-Implementation.md](docs/09-Implementation.md) |
-| 6 | Testing | ✅ Complete (3 manual checks pending) | `tests/`; [10-Testing-Report.md](docs/10-Testing-Report.md) – 92/92 automated tests pass. Manual checks MT-01…03 (sound by ear, real touch device, other browsers) to be done during the demo |
+| 6 | Testing | ✅ Complete (4 manual checks pending) | `tests/`; [10-Testing-Report.md](docs/10-Testing-Report.md) – 104/104 automated tests pass. Manual checks MT-01…04 (sound by ear, real touch device, other browsers, online play across two networks) to be done during the demo |
 | 7 | Deployment documentation | ✅ Complete | [11-User-Manual.md](docs/11-User-Manual.md), [12-Installation-Guide.md](docs/12-Installation-Guide.md), [README.md](README.md), [DEMO_GUIDE.md](DEMO_GUIDE.md) |
 | 8 | Closure | ✅ Complete | [13-Final-Report.md](docs/13-Final-Report.md) |
-| – | Version control / hosting | ✅ Repository / ⏳ hosting | Source on GitHub: <https://github.com/zainkhan-bit/Chess-Game>. Not yet deployed online |
+| 9 | Enhancement: online play with join codes | ✅ Complete (internet test on the deployed site pending, MT-04) | `src/net/`, `src/screens/OnlineLobbyScreen.tsx`; SRS FR-36…38; tests UT-62…66, IT-13…17, ON-01…02 |
+| – | Version control / hosting | ✅ Repository / ⏳ hosting | Source on GitHub: <https://github.com/zainkhan-bit/Chess-Game>. `vercel.json` added; the Vercel project still has to be created from the repository (see Installation Guide §12.4a) |
 
 ## Log
 
@@ -43,6 +44,11 @@ A phase is marked **Complete** only when its deliverables exist in the repositor
 - Defects found and fixed: BUG-01 (drag after illegal drop), BUG-02…05 (layout and wording), BUG-06 (flaky stalemate test timing).
 - Real screenshots captured from the running app into `docs/screenshots/`.
 
+### Enhancement: online play (8 Dec 2026)
+- Requested after the main delivery: deploy so anyone can play using a code.
+- Added a Play Online mode: host gets a 6-character code and invite link; guest joins by code. Peer-to-peer over WebRTC (PeerJS), so the app stays a static site that Vercel can host.
+- Tested with 5 unit, 5 integration and 2 two-browser end-to-end tests; found and fixed BUG-07 (closed tab not noticed).
+
 ### Next steps (optional)
-- Enable GitHub Pages (or another static host) for an online demo.
-- Perform manual checks MT-01…MT-03.
+- Import the repository into Vercel to get the public link (one-time, from the team's Vercel account).
+- Perform manual checks MT-01…MT-04.

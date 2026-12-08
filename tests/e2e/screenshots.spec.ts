@@ -86,3 +86,16 @@ test('SS screens', async ({ page }) => {
   await page.waitForTimeout(600);
   await page.screenshot({ path: out('10-mobile'), fullPage: true });
 });
+
+test('SS online lobby', async ({ page }) => {
+  await page.goto('./');
+  await page.getByTestId('play-now').click();
+  await page.getByTestId('menu-new-game').click();
+  await page.getByTestId('mode-online').click();
+  await page.locator('#white-name').fill('Zain');
+  await page.getByTestId('mode-next').click();
+  await page.getByTestId('online-create').click();
+  await expect(page.getByTestId('online-code')).toHaveText(/^[A-Z2-9]{6}$/);
+  await page.waitForTimeout(700);
+  await page.screenshot({ path: out('11-online-lobby') });
+});

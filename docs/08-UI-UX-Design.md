@@ -121,3 +121,4 @@ The build follows the Figma design closely (compare the table in §8.6). Known d
 | Light theme, extra board themes | Not designed | Implemented with the same tokens | Added as extras during implementation |
 | Mobile layout | Desktop frames only | Responsive single-column layout ([screenshot](screenshots/10-mobile.png)) | Designed in code using the same components |
 | User Flow page | Empty | Flow documented as the state diagram | Time priority |
+| Play Online (mode card + lobby screen) | Not in Figma (added after delivery) | Built from the same components: ModeCard, Card, Segmented, Button, text input ([screenshot](screenshots/11-online-lobby.png)) | Enhancement requested after the design phase |

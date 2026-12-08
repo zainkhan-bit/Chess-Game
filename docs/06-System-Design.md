@@ -38,6 +38,7 @@ The brief's required modules map to code as follows.
 | **Move History** | `src/core/notation.ts`, `src/components/game/MoveHistory.tsx` | Pair plies into numbered rows, SAN display with the latest move highlighted and auto-scrolled; PGN export function | `toMoveRows(history)`, `toPgn(history, tags)` |
 | **Animation** | `src/core/pieceTracking.ts`, Framer Motion in `Chessboard.tsx`, `ScreenTransition.tsx`, `GameOverModal.tsx` | Stable identity for each piece so it can glide between squares (including castling rook, en passant, promotion); capture fade-out, check pulse, checkmate king shake, screen and modal transitions; disabled when the user turns animations off or prefers reduced motion | `trackPieces(history) → TrackedPiece[]` |
 | **Settings** | `src/state/settings.tsx`, `src/screens/SettingsScreen.tsx`, `src/index.css` | Preferences in context + localStorage; applied via `data-theme`, `data-board`, `data-motion` attributes on `<html>` | `useSettings()` → `{settings, update, reset}` |
+| **Online play** (added) | `src/net/protocol.ts`, `src/net/link.ts`, `src/net/peerLink.ts`, `src/screens/OnlineLobbyScreen.tsx`, online parts of `useChessGame.ts` | Join codes; message schema and validation; `Link` abstraction with a PeerJS (WebRTC) implementation and an in-memory one for tests; lobby handshake (hello → start); move/resign/rematch sync; heartbeat and goodbye to detect a departed opponent | `hostGame()`, `joinGame(code)`, `Link.send/onMessage/onClose`, `startOnline(link, color, players)` |
 | Persistence & statistics (supporting) | `src/state/persistence.ts`, `stats.ts`, `storage.ts` | Save unfinished game, resume by replaying moves, discard corrupt or finished saves; win/loss/draw counters | `saveGame`, `loadSavedGame`, `recordResult` |
 | Sound (supporting) | `src/audio/sound.ts` | Short synthesised sounds with the Web Audio API (no audio files) | `playSound(kind)` |
 
@@ -54,6 +55,8 @@ The brief's required modules map to code as follows.
 | Pointer Events for drag | HTML5 drag-and-drop | HTML5 DnD does not work on touch screens and gives poor visual control. |
 | Board drawn with CSS grid + absolutely positioned pieces | Canvas | Real DOM buttons give keyboard and screen-reader access for free. |
 | Sounds synthesised with Web Audio | Audio files | No asset licensing, tiny bundle. |
+| Online play peer-to-peer (WebRTC via PeerJS), each side validates moves | Own WebSocket server; hosted realtime database | Vercel serves static sites and cannot hold WebSocket connections; peer-to-peer needs no server of ours and no paid service. The public PeerJS server only introduces the browsers; moves go directly between them |
+| Only moves are sent, tagged with game number and ply index | Send full positions (FEN) | Receiver replays them through its own rules engine, so a modified client cannot force an illegal position; out-of-order or duplicate messages are ignored |
 
 ## 6.5 Data design
 
@@ -95,4 +98,6 @@ All diagrams are collected and explained in [UML Diagrams](07-UML-Diagrams.md).
 | Stockfish fails to load or crashes | AI facade switches to the fallback engine; the game screen shows a note |
 | AI returns a move for an old position (after undo/restart) | Ignored, because the result is checked against `gameId` and current legality |
 | Corrupt localStorage data | Parsing errors are caught; defaults are used; corrupt saved games are discarded |
+| Online: malformed message, move for the wrong ply, wrong game or wrong side | Ignored (schema check in `parseMessage`, then reducer validation) |
+| Online: opponent closes the page or the connection drops | Goodbye message on `pagehide`; otherwise 12 s without a heartbeat. Status shows "Opponent left"; moves and rematch disabled |
 | Clock runs out | `TICK` flags the side; if the opponent has no mating material the result is a draw (FIDE rule), otherwise a win on time |
