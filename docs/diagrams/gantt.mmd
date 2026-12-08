@@ -1,0 +1,21 @@
+gantt
+  title Royal Gambit project schedule (planned, 8 weeks)
+  dateFormat YYYY-MM-DD
+  axisFormat %d %b
+  tickInterval 1week
+  section Planning
+  Planning and research          :p1, 2026-10-12, 1w
+  Requirement analysis (SRS)     :p2, after p1, 1w
+  section Design
+  UI/UX design in Figma          :d1, after p2, 1w
+  System architecture and UML    :d2, after p2, 1w
+  section Implementation
+  Rules engine and game state    :i1, after d2, 1w
+  Board UI, drag and drop        :i2, after d1, 2w
+  AI opponent (Stockfish)        :i3, after i1, 1w
+  Animations, settings, extras   :i4, after i2, 1w
+  section Testing
+  Unit and integration tests     :t1, after i1, 2w
+  UI and system tests, bug fixing:t2, after i4, 1w
+  section Delivery
+  Documentation and demo prep    :r1, after t2, 1w

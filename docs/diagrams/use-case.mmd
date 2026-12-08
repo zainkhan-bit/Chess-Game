@@ -1,0 +1,29 @@
+flowchart LR
+  P(["Player (human)"])
+  P2(["Second player"])
+  AI(["Stockfish AI"])
+  subgraph System["Royal Gambit Chess Application"]
+    UC1(["Start new game"])
+    UC2(["Choose game mode"])
+    UC3(["Select AI difficulty and colour"])
+    UC4(["Move a piece (drag or click)"])
+    UC5(["View legal moves"])
+    UC6(["Undo move"])
+    UC7(["Restart game"])
+    UC8(["Resign"])
+    UC9(["Flip board"])
+    UC10(["View move history, captures, status"])
+    UC11(["Promote pawn"])
+    UC12(["Read instructions"])
+    UC13(["Change settings"])
+    UC14(["Resume saved game"])
+    UC15(["View statistics"])
+    UC16(["Compute AI move"])
+    UC17(["Detect check, mate, draw"])
+  end
+  P --- UC1 & UC2 & UC3 & UC4 & UC5 & UC6 & UC7 & UC8 & UC9 & UC10 & UC12 & UC13 & UC14 & UC15
+  P2 --- UC4
+  UC4 -. include .-> UC17
+  UC4 -. extend .-> UC11
+  UC3 -. include .-> UC16
+  UC16 --- AI

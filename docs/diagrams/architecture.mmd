@@ -1,0 +1,42 @@
+flowchart TB
+  subgraph Browser["Web browser (Chrome, Edge, Firefox, Safari)"]
+    subgraph Presentation["Presentation layer (React 19 + Tailwind CSS + Framer Motion)"]
+      Screens["Screens: Welcome, Menu, Mode, Difficulty, Game, Game Over, Instructions, Settings"]
+      Components["Reusable UI components: Button, Card, Badge, Toggle, Segmented, ModeCard"]
+      Board["Chessboard module: squares, pieces, highlights, drag and drop, keyboard"]
+    end
+    subgraph Application["Application layer"]
+      Controller["useChessGame controller hook"]
+      Reducer["Game State reducer (pure)"]
+      Settings["Settings context"]
+      Persist["Persistence: save/resume, statistics"]
+      Sound["Sound effects (Web Audio)"]
+    end
+    subgraph Domain["Domain layer (no UI code)"]
+      Rules["Chess Rules Engine wrapper (chessRules.ts)"]
+      Tracking["Piece tracking for animation"]
+      Notation["Notation / move history"]
+      ChessJS[("chess.js library")]
+    end
+    subgraph AILayer["AI layer"]
+      AIPlayer["AI facade (aiPlayer.ts)"]
+      SF["Stockfish 19 lite WASM in a Web Worker"]
+      FB["Fallback alpha-beta engine"]
+    end
+    Storage[("localStorage")]
+  end
+  Screens --> Components
+  Screens --> Board
+  Screens --> Controller
+  Controller --> Reducer
+  Controller --> AIPlayer
+  Controller --> Sound
+  Controller --> Persist
+  Reducer --> Rules
+  Controller --> Tracking
+  Screens --> Notation
+  Rules --> ChessJS
+  AIPlayer -->|UCI over postMessage| SF
+  AIPlayer --> FB
+  Persist --> Storage
+  Settings --> Storage

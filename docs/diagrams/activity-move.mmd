@@ -1,0 +1,21 @@
+flowchart TD
+  A([Player presses on a piece]) --> B{Is it the player's turn and own piece?}
+  B -- No --> Z1([Ignore input])
+  B -- Yes --> C[Select piece and show legal-move dots]
+  C --> D[Player drops or clicks a target square]
+  D --> E{Target in legal moves?}
+  E -- No --> F[Piece springs back, optional error sound] --> C
+  E -- Yes --> G{Pawn reaching last rank?}
+  G -- Yes --> H[Show promotion dialog] --> I[Player chooses Q, R, B or N]
+  G -- No --> J
+  I --> J[Dispatch MOVE to reducer]
+  J --> K[chess.js validates and applies move]
+  K --> L[Append to history, update captures, last-move highlight]
+  L --> M{Checkmate, stalemate or draw?}
+  M -- Yes --> N[Set outcome, play sound, show Game Over screen, record statistics] --> Z2([End])
+  M -- No --> O{Check?}
+  O -- Yes --> P[Highlight king in red]
+  O -- No --> Q
+  P --> Q{PvC and computer's turn?}
+  Q -- Yes --> R[Request move from AI] --> J
+  Q -- No --> S([Wait for next player])

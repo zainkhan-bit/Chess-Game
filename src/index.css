@@ -1,0 +1,116 @@
+@import 'tailwindcss';
+@import '@fontsource/inter/400.css';
+@import '@fontsource/inter/500.css';
+@import '@fontsource/inter/600.css';
+@import '@fontsource/inter/700.css';
+@import '@fontsource/playfair-display/600.css';
+@import '@fontsource/playfair-display/700.css';
+
+/*
+ * Design tokens – mirror the "Chess Tokens" variable collection in the Figma file.
+ * Colours are CSS variables so the light theme and board themes can swap them at runtime.
+ */
+@theme {
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Playfair Display', Georgia, serif;
+
+  --color-base: var(--c-bg-base);
+  --color-surface: var(--c-bg-surface);
+  --color-elevated: var(--c-bg-elevated);
+  --color-line: var(--c-border);
+  --color-ink: var(--c-text-primary);
+  --color-muted: var(--c-text-secondary);
+  --color-inverse: var(--c-text-inverse);
+  --color-gold: #d9a857;
+  --color-gold-strong: #f0c374;
+  --color-success: #3fb27f;
+  --color-danger: #e5484d;
+  --color-info: #5b8def;
+  --color-sq-light: var(--c-board-light);
+  --color-sq-dark: var(--c-board-dark);
+
+  --shadow-card: 0 18px 48px -12px rgb(0 0 0 / 0.45);
+  --shadow-glow: 0 8px 28px rgb(217 168 87 / 0.35);
+  --radius-xl2: 20px;
+}
+
+:root,
+[data-theme='dark'] {
+  --c-bg-base: #0b0e13;
+  --c-bg-surface: #141922;
+  --c-bg-elevated: #1c2330;
+  --c-border: #2a3342;
+  --c-text-primary: #eef1f5;
+  --c-text-secondary: #9aa6b8;
+  --c-text-inverse: #14110b;
+  --c-glow: rgb(217 168 87 / 0.09);
+  color-scheme: dark;
+}
+
+[data-theme='light'] {
+  --c-bg-base: #f6f3ec;
+  --c-bg-surface: #ffffff;
+  --c-bg-elevated: #efe9dd;
+  --c-border: #ded5c4;
+  --c-text-primary: #1b1f27;
+  --c-text-secondary: #5e6776;
+  --c-text-inverse: #14110b;
+  --c-glow: rgb(217 168 87 / 0.18);
+  color-scheme: light;
+}
+
+:root,
+[data-board='walnut'] { --c-board-light: #eeddb8; --c-board-dark: #b07d56; }
+[data-board='emerald'] { --c-board-light: #eeeed2; --c-board-dark: #769656; }
+[data-board='slate'] { --c-board-light: #dee3e6; --c-board-dark: #8ca2ad; }
+[data-board='rose'] { --c-board-light: #f0d9da; --c-board-dark: #b5838d; }
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--c-bg-base);
+  color: var(--c-text-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Soft gold glow in the top-right corner, as in the Figma screens. */
+.app-glow::before {
+  content: '';
+  position: fixed;
+  inset: -30vh -10vw auto auto;
+  width: 70vw;
+  height: 80vh;
+  background: radial-gradient(closest-side, var(--c-glow), transparent);
+  pointer-events: none;
+  z-index: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 2px;
+}
+
+[data-motion='off'] *,
+[data-motion='off'] *::before,
+[data-motion='off'] *::after {
+  transition-duration: 0ms !important;
+  animation-duration: 0ms !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0ms !important;
+    animation-duration: 0ms !important;
+  }
+}
+
+/* Thin scrollbars for the move list. */
+.scroll-thin { scrollbar-width: thin; scrollbar-color: var(--c-border) transparent; }

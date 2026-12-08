@@ -1,0 +1,48 @@
+# Project Progress – Royal Gambit Chess Game
+
+Team: Zain Khan (66157), Sameer Abdullah (64860)
+Last updated: 8 December 2026
+
+A phase is marked **Complete** only when its deliverables exist in the repository (or, for Figma, in the linked Figma file).
+
+| # | Phase | Status | Deliverables (links) |
+|---|---|---|---|
+| 0 | Research | ✅ Complete | [05-Research-Background.md](docs/05-Research-Background.md) |
+| 1 | Planning | ✅ Complete | [01-Project-Proposal.md](docs/01-Project-Proposal.md), [03-Project-Planning.md](docs/03-Project-Planning.md), [04-Feasibility-Study.md](docs/04-Feasibility-Study.md), [Gantt chart](docs/diagrams/gantt.png) |
+| 2 | Requirement analysis | ✅ Complete | [02-SRS.md](docs/02-SRS.md) (35 FRs, 16 NFRs, use case diagram, 10 use case descriptions, 14 user stories) |
+| 3 | UI/UX design (Figma) | ✅ Complete | [Figma file](https://www.figma.com/design/ejFqNkEdtjbYU6qj0lznAF) (design system + 8 screens), [exports](docs/design/figma-exports/), [08-UI-UX-Design.md](docs/08-UI-UX-Design.md) |
+| 4 | System design | ✅ Complete | [06-System-Design.md](docs/06-System-Design.md), [07-UML-Diagrams.md](docs/07-UML-Diagrams.md), [diagrams/](docs/diagrams/) (9 diagrams, source + PNG + SVG) |
+| 5 | Implementation | ✅ Complete | `src/` – all required features and extras; [09-Implementation.md](docs/09-Implementation.md) |
+| 6 | Testing | ✅ Complete (3 manual checks pending) | `tests/`; [10-Testing-Report.md](docs/10-Testing-Report.md) – 92/92 automated tests pass. Manual checks MT-01…03 (sound by ear, real touch device, other browsers) to be done during the demo |
+| 7 | Deployment documentation | ✅ Complete | [11-User-Manual.md](docs/11-User-Manual.md), [12-Installation-Guide.md](docs/12-Installation-Guide.md), [README.md](README.md), [DEMO_GUIDE.md](DEMO_GUIDE.md) |
+| 8 | Closure | ✅ Complete | [13-Final-Report.md](docs/13-Final-Report.md) |
+| – | Version control / hosting | ⏳ Not started | No Git repository has been created yet; the app is not deployed online |
+
+## Log
+
+### Research and planning
+- Researched chess history, board, pieces, all special rules, draw rules, notation and chess UI/UX conventions.
+- Chose an iterative Waterfall methodology and the React + TypeScript + Vite + Tailwind + chess.js + Stockfish + Framer Motion stack.
+- Wrote proposal, planning document (with team responsibilities and 8-week plan) and feasibility study.
+
+### Requirements
+- SRS with functional/non-functional requirement tables, traceability to test IDs, use cases and user stories.
+
+### Design
+- Figma file created with a "Chess Tokens" variable collection (27 variables), 10 text styles, 2 effect styles, components (Button with 4 variants, ModeCard, StatusBadge, Toggle, TextInput, 12 pieces) and 8 screens built from them.
+- Architecture, component, class, activity, sequence, state, DFD and use case diagrams in Mermaid.
+
+### Implementation
+- Increment 1: rules wrapper, move validation, game reducer, notation, piece tracking (with unit tests).
+- Increment 2: chessboard – click-to-move, drag-and-drop, keyboard, highlights, promotion dialog, animations.
+- Increment 3: AI – Stockfish 19 lite WASM in a worker, UCI, three difficulty levels, fallback engine.
+- Increment 4: all eight screens, settings and themes, clock, sound, statistics, save/resume, responsive layout.
+
+### Testing
+- 61 unit + 12 integration tests (Vitest), 11 UI + 4 system + 3 performance tests and screenshot capture (Playwright, real Chrome).
+- Defects found and fixed: BUG-01 (drag after illegal drop), BUG-02…05 (layout and wording), BUG-06 (flaky stalemate test timing).
+- Real screenshots captured from the running app into `docs/screenshots/`.
+
+### Next steps (optional)
+- Push to a GitHub repository and enable GitHub Pages for an online demo.
+- Perform manual checks MT-01…MT-03.

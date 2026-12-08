@@ -1,0 +1,77 @@
+classDiagram
+  class GameConfig {
+    +mode: pvp | pvc
+    +difficulty: easy | medium | hard
+    +humanColor: w | b
+    +players: Record~Color,string~
+    +timeControlMinutes: number
+  }
+  class GameState {
+    +gameId: number
+    +config: GameConfig
+    +history: MoveRecord[]
+    +outcome: GameOutcome | null
+    +clocks: Record~Color,number~ | null
+    +orientation: Color
+  }
+  class MoveRecord {
+    +san: string
+    +from: Square
+    +to: Square
+    +piece, captured, promotion
+    +fenAfter: string
+    +isCheck, isCastle, isEnPassant: boolean
+  }
+  class GameOutcome {
+    +kind: checkmate | stalemate | draw kinds | resignation | timeout
+    +winner: Color | null
+  }
+  class ChessRules {
+    <<module>>
+    +replay(moves) Chess
+    +tryMove(chess, move) MoveRecord
+    +legalTargets(chess, square) Square[]
+    +isPromotionMove(chess, from, to) boolean
+    +detectOutcome(chess) GameOutcome
+    +capturedPieces(history)
+  }
+  class gameReducer {
+    <<pure function>>
+    +NEW_GAME, MOVE, UNDO, RESTART, RESIGN, TICK, FLIP, LOAD
+  }
+  class AiPlayer {
+    <<interface>>
+    +getMove(fen, difficulty) Promise~MoveInput~
+    +cancel()
+    +dispose()
+    +engineKind()
+  }
+  class StockfishEngine {
+    -worker: Worker
+    +bestMove(fen, options) Promise~MoveInput~
+    +stop()
+    +dispose()
+  }
+  class FallbackEngine {
+    <<module>>
+    +searchBestMove(fen, depth) MoveInput
+    +evaluate(chess) number
+  }
+  class Settings {
+    +showLegalMoves, highlightLastMove, showCoordinates, autoQueen
+    +sound, animations
+    +theme, boardTheme, timeControlMinutes
+  }
+  class Stats {
+    +gamesPlayed
+    +vsComputer
+    +vsPlayer
+    +lastGame
+  }
+  GameState *-- GameConfig
+  GameState *-- "0..*" MoveRecord
+  GameState o-- "0..1" GameOutcome
+  gameReducer ..> GameState : produces
+  gameReducer ..> ChessRules : uses
+  AiPlayer <|.. StockfishEngine : primary
+  AiPlayer ..> FallbackEngine : fallback

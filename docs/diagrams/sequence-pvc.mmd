@@ -1,0 +1,25 @@
+sequenceDiagram
+  actor U as Player
+  participant B as Chessboard
+  participant G as GameScreen
+  participant C as useChessGame
+  participant R as gameReducer
+  participant E as chess.js
+  participant A as aiPlayer
+  participant W as Stockfish Worker
+  U->>B: drag e2 to e4
+  B->>G: onDrop(e2, e4)
+  G->>C: move({from: e2, to: e4})
+  C->>R: dispatch MOVE
+  R->>E: replay history + move()
+  E-->>R: move record (SAN e4)
+  R-->>C: new state (history, outcome null)
+  C-->>G: re-render (pieces animate)
+  C->>A: getMove(fen, difficulty)
+  A->>W: position fen ... / go depth 8 movetime 500
+  W-->>A: bestmove e7e5
+  A-->>C: {from: e7, to: e5}
+  C->>R: dispatch MOVE
+  R->>E: validate and apply
+  R-->>C: new state
+  C-->>G: re-render, status "White to move"

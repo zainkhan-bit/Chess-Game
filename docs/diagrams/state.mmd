@@ -1,0 +1,17 @@
+stateDiagram-v2
+  [*] --> Welcome
+  Welcome --> MainMenu: Play Now
+  Welcome --> Instructions
+  Welcome --> Settings
+  MainMenu --> ModeSelect: New Game
+  MainMenu --> Playing: Continue Saved Game
+  ModeSelect --> Playing: PvP Start
+  ModeSelect --> Difficulty: PvC Next
+  Difficulty --> Playing: Start Game
+  Playing --> Playing: move / undo / flip / restart
+  Playing --> GameOver: checkmate, stalemate, draw, resign, timeout
+  GameOver --> Playing: Play Again
+  GameOver --> Reviewing: Review Board
+  Reviewing --> GameOver: Show Result
+  GameOver --> MainMenu: Main Menu
+  Playing --> MainMenu: Menu (game auto-saved)

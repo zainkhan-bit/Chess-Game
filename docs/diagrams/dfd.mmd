@@ -1,0 +1,14 @@
+flowchart LR
+  U[/"Player"/] -- "pointer / keyboard input" --> P1(("1. Capture input (Chessboard)"))
+  P1 -- "from, to squares" --> P2(("2. Validate move (Rules Engine)"))
+  P2 -- "legal move record" --> P3(("3. Update game state (Reducer)"))
+  D1[("D1 Move history")] <--> P3
+  P3 -- "FEN position" --> P4(("4. Compute AI move"))
+  P4 -- "UCI best move" --> P2
+  P3 -- "board, status, captures" --> P5(("5. Render UI and animate"))
+  P5 -- "visual feedback, sounds" --> U
+  P3 -- "game snapshot" --> D2[("D2 Saved game (localStorage)")]
+  P3 -- "result" --> D3[("D3 Statistics (localStorage)")]
+  U -- "preferences" --> P6(("6. Manage settings"))
+  P6 <--> D4[("D4 Settings (localStorage)")]
+  D4 -- "theme, hints, sound" --> P5
