@@ -16,7 +16,7 @@ A phase is marked **Complete** only when its deliverables exist in the repositor
 | 6 | Testing | ✅ Complete (3 manual checks pending) | `tests/`; [10-Testing-Report.md](docs/10-Testing-Report.md) – 92/92 automated tests pass. Manual checks MT-01…03 (sound by ear, real touch device, other browsers) to be done during the demo |
 | 7 | Deployment documentation | ✅ Complete | [11-User-Manual.md](docs/11-User-Manual.md), [12-Installation-Guide.md](docs/12-Installation-Guide.md), [README.md](README.md), [DEMO_GUIDE.md](DEMO_GUIDE.md) |
 | 8 | Closure | ✅ Complete | [13-Final-Report.md](docs/13-Final-Report.md) |
-| – | Version control / hosting | ⏳ Not started | No Git repository has been created yet; the app is not deployed online |
+| – | Version control / hosting | ✅ Repository / ⏳ hosting | Source on GitHub: <https://github.com/zainkhan-bit/Chess-Game>. Not yet deployed online |
 
 ## Log
 
@@ -44,5 +44,5 @@ A phase is marked **Complete** only when its deliverables exist in the repositor
 - Real screenshots captured from the running app into `docs/screenshots/`.
 
 ### Next steps (optional)
-- Push to a GitHub repository and enable GitHub Pages for an online demo.
+- Enable GitHub Pages (or another static host) for an online demo.
 - Perform manual checks MT-01…MT-03.
