@@ -142,7 +142,7 @@ Current versions of Chrome, Edge, Firefox or Safari with JavaScript and WebAssem
 | NFR-15 | Cost | No paid services | Only open-source dependencies | package.json |
 | NFR-16 | Robustness | Corrupt saved data does not crash the app | Corrupt saves are discarded | UT-58 |
 | NFR-17 | Robustness | Malformed or malicious network data cannot corrupt a game | Messages are schema-checked; moves validated by the rules engine; wrong ply/turn ignored | UT-63, IT-14 |
-| NFR-18 | Availability | Online play needs no server of our own and survives one matchmaking service being down | Two free matchmaking routes (PeerJS server, Nostr relays) in parallel + WebRTC; deployable as a static site on Vercel | ON-01, ON-03…ON-05 |
+| NFR-18 | Availability | Online play needs no server of our own and survives one matchmaking service being down | Three free routes in parallel (PeerJS server and Nostr relays with WebRTC, plus an encrypted MQTT-broker relay that needs no direct link); deployable as a static site on Vercel | ON-01, ON-03…ON-07 |
 
 ## 2.4 Use case model
 

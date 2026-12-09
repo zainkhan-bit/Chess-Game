@@ -28,6 +28,27 @@ export abstract class BaseLink implements Link {
   abstract send(msg: NetMessage): void;
   protected abstract shutdown(): void;
 
+  /**
+   * Says goodbye when the tab closes, sends heartbeats, and treats a long silence as the opponent
+   * having left. The limit is generous so that briefly switching apps on a phone does not end the game.
+   */
+  protected keepAlive(heartbeatMs = 3_000, silenceLimitMs = 30_000) {
+    const onPageHide = () => this.close();
+    window.addEventListener('pagehide', onPageHide);
+    const heartbeat = setInterval(() => {
+      if (this.closed) return;
+      this.send({ type: 'ping' });
+      if (Date.now() - this.lastSeen > silenceLimitMs) {
+        this.shutdown();
+        this.markClosed();
+      }
+    }, heartbeatMs);
+    this.onClose(() => {
+      clearInterval(heartbeat);
+      window.removeEventListener('pagehide', onPageHide);
+    });
+  }
+
   protected receive(data: unknown) {
     const msg = parseMessage(data);
     if (!msg) return; // ignore malformed input

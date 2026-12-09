@@ -45,6 +45,7 @@ class NostrLink extends BaseLink {
     room.onPeerLeave(({ peerId: left }) => {
       if (left === this.peerId) this.markClosed();
     });
+    this.keepAlive();
   }
   send(msg: NetMessage) {
     if (!this.closed) void this.sendAction(msg, { target: this.peerId }).catch(() => undefined);

@@ -5,7 +5,7 @@
 **Date:** 8 December 2026
 
 ## 13.1 Abstract
-Royal Gambit is a web-based chess game that enforces the complete rules of chess, supports local two-player games and games against the Stockfish engine at three difficulty levels, and presents them in a premium, animated, responsive interface designed in Figma. The project followed the SDLC from proposal and requirements through design, implementation, testing and deployment documentation. After delivery, online play with join codes was added. The final system passes 107 automated tests (66 unit, 17 integration, 11 UI, 4 system, 5 two-browser online, 3 performance, 1 screenshot capture), and the rules core has 97 % statement coverage.
+Royal Gambit is a web-based chess game that enforces the complete rules of chess, supports local two-player games and games against the Stockfish engine at three difficulty levels, and presents them in a premium, animated, responsive interface designed in Figma. The project followed the SDLC from proposal and requirements through design, implementation, testing and deployment documentation. After delivery, online play with join codes was added. The final system passes 110 automated tests (66 unit, 17 integration, 11 UI, 4 system, 7 two-browser online, 3 performance, 2 screenshot captures), and the rules core has 97 % statement coverage.
 
 ## 13.2 Introduction
 Free chess games tend to be either heavy commercial platforms or minimal projects with missing rules and dated interfaces. Our goal was a free, offline-capable game with correct rules, a real computer opponent and a modern design, built with proper engineering practice. See the [Proposal](01-Project-Proposal.md).

@@ -67,6 +67,7 @@ Online play uses two free public matchmaking routes at the same time (the PeerJS
 | `VITE_PEER_PATH` | `/` |
 | `VITE_PEER_SECURE` | `true` |
 | `VITE_NOSTR_RELAYS` | `wss://relay.example.com,wss://relay2.example.com` |
+| `VITE_RELAY_BROKERS` | `wss://mqtt.example.com:8084/mqtt` (MQTT-over-WebSocket brokers for the relay route) |
 
 ## 12.5 Run the tests
 

@@ -8,9 +8,6 @@ import { BaseLink, type Link } from './link';
 import { peerIdForCode, type NetMessage } from './protocol';
 
 const CONNECT_TIMEOUT_MS = 20_000;
-const HEARTBEAT_MS = 3_000;
-/** No message for this long means the opponent is gone. */
-const SILENCE_LIMIT_MS = 12_000;
 
 function peerOptions(): PeerOptions {
   const env = import.meta.env;
@@ -41,21 +38,7 @@ class PeerLink extends BaseLink {
       if (e.type === 'network' || e.type === 'server-error' || e.type === 'socket-closed') return; // data channel may still work
       this.markClosed();
     });
-    // Say goodbye when the tab closes, and watch for silence if it could not.
-    const onPageHide = () => this.close();
-    window.addEventListener('pagehide', onPageHide);
-    const heartbeat = setInterval(() => {
-      if (this.closed) return;
-      this.send({ type: 'ping' });
-      if (Date.now() - this.lastSeen > SILENCE_LIMIT_MS) {
-        this.shutdown();
-        this.markClosed();
-      }
-    }, HEARTBEAT_MS);
-    this.onClose(() => {
-      clearInterval(heartbeat);
-      window.removeEventListener('pagehide', onPageHide);
-    });
+    this.keepAlive();
   }
   send(msg: NetMessage) {
     if (!this.closed && this.conn.open) this.conn.send(msg);
@@ -94,16 +77,30 @@ export function hostViaPeerJs(code: string): { ready: Promise<void>; opponent: P
       conn.on('open', () => resolve(new PeerLink(peer, conn)));
     });
     peer.on('error', (e) => {
+      // Lost contact with the server: keep hosting, rejoin() registers the code again.
+      if (['network', 'disconnected', 'socket-closed', 'socket-error', 'server-error'].includes(e.type)) return;
       if (!taken && !cancelled) reject(new Error(friendlyError(e.type)));
     });
   });
   ready.catch(() => peer.destroy());
+  // A phone that switches to another app (e.g. to send the code) can drop the server connection;
+  // register again so the code keeps working.
+  const rejoin = () => {
+    if (!cancelled && !taken && !peer.destroyed && peer.disconnected) peer.reconnect();
+  };
+  peer.on('disconnected', () => setTimeout(rejoin, 1_000));
+  const onVisible = () => document.visibilityState === 'visible' && rejoin();
+  document.addEventListener('visibilitychange', onVisible);
+  const stopRejoin = () => document.removeEventListener('visibilitychange', onVisible);
+  ready.catch(stopRejoin);
+  opponent.then(stopRejoin, stopRejoin);
   opponent.catch(() => undefined);
   return {
     ready,
     opponent,
     cancel: () => {
       cancelled = true;
+      stopRejoin();
       if (!taken) peer.destroy();
     },
   };

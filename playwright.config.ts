@@ -38,11 +38,18 @@ export default defineConfig({
       timeout: 30_000,
     },
     {
+      // Local MQTT broker for the third route (relay without a direct connection).
+      command: 'node scripts/test-mqtt-broker.mjs',
+      port: 8883,
+      reuseExistingServer: true,
+      timeout: 30_000,
+    },
+    {
       command: 'npm run build && npx vite preview --port 4173 --strictPort',
       url: 'http://localhost:4173',
       reuseExistingServer: true,
       timeout: 120_000,
-      env: { VITE_PEER_HOST: '127.0.0.1', VITE_PEER_PORT: '9000', VITE_PEER_PATH: '/', VITE_PEER_SECURE: 'false', VITE_NOSTR_RELAYS: 'ws://127.0.0.1:7777' },
+      env: { VITE_PEER_HOST: '127.0.0.1', VITE_PEER_PORT: '9000', VITE_PEER_PATH: '/', VITE_PEER_SECURE: 'false', VITE_NOSTR_RELAYS: 'ws://127.0.0.1:7777', VITE_RELAY_BROKERS: 'ws://127.0.0.1:8883/mqtt' },
     },
   ],
 });

@@ -1,7 +1,7 @@
 # 10. Testing Report
 
 **Project:** Royal Gambit · **Team:** Zain Khan (66157), Sameer Abdullah (64860)
-**Test run date:** 8 December 2026 (online play added the same day; second matchmaking route added and re-tested on 9 December 2026) · **Build:** v1.0.0 · **Environment:** Linux, Node.js 22, Google Chrome (headless, via Playwright 1.65), jsdom (Vitest 5)
+**Test run date:** 8 December 2026 (online play added the same day; second and third matchmaking routes added and re-tested on 9 December 2026) · **Build:** v1.0.0 · **Environment:** Linux, Node.js 22, Google Chrome (headless, via Playwright 1.65), jsdom (Vitest 5)
 
 ## 10.1 Summary
 
@@ -11,10 +11,10 @@
 | Integration | Vitest + Testing Library (jsdom) | 17 (IT-01 … IT-17) | 17 | 0 | `npm test` |
 | UI (end-to-end, real browser) | Playwright + Chrome | 11 (UI-01 … UI-11) | 11 | 0 | `npm run test:e2e` |
 | System (end-to-end scenarios) | Playwright + Chrome | 4 (ST-01 … ST-04) | 4 | 0 | `npm run test:e2e` |
-| Online play (two real browsers) | Playwright + Chrome + local PeerJS server and Nostr relay | 5 (ON-01 … ON-05) | 5 | 0 | `npm run test:e2e` |
+| Online play (two real browsers) | Playwright + Chrome + local PeerJS server, Nostr relay and MQTT broker | 7 (ON-01 … ON-07) | 7 | 0 | `npm run test:e2e` |
 | Performance | Playwright + Chrome | 3 (PERF-01 … PERF-03) | 3 | 0 | `npm run test:e2e` |
-| Screenshot capture | Playwright | 1 | 1 | 0 | `npm run screenshots` |
-| **Total automated** | | **107** | **107** | **0** | |
+| Screenshot capture | Playwright | 2 | 2 | 0 | `npm run screenshots` |
+| **Total automated** | | **110** | **110** | **0** | |
 
 Also run: `npm run typecheck` (0 errors), `npm run build` (succeeds), `npm run lint` (0 errors, 17 warnings – see §10.10, L-05).
 
@@ -170,7 +170,7 @@ Notes: the rules core exceeds the 90 % target in NFR-10. `src/ai/stockfishEngine
 
 ## 10.7b Online play tests
 
-These run two separate browser contexts (two independent players) against the production build. Online play has two matchmaking routes that run at the same time: the PeerJS server and Trystero over Nostr relays. The test runner starts a local PeerJS server and a small local Nostr relay (`scripts/test-nostr-relay.mjs`), because the build machine cannot reach the public ones; the WebRTC connection between the two browsers is real. ON-03 and ON-04 force one route each; ON-05 blocks the PeerJS server completely to reproduce the failure a user reported on the deployed site.
+These run two separate browser contexts (two independent players) against the production build. Online play has three matchmaking routes that run at the same time: the PeerJS server and Trystero over Nostr relays (both followed by a direct WebRTC link), and a relay through MQTT brokers that needs no direct link. The test runner starts a local PeerJS server, a small local Nostr relay (`scripts/test-nostr-relay.mjs`) and a local MQTT broker (`scripts/test-mqtt-broker.mjs`), because the build machine cannot reach the public ones; the connections between the two browsers are real. ON-03, ON-04 and ON-06 force one route each; ON-05 blocks the PeerJS server completely, and ON-07 removes WebRTC from both browsers, to reproduce the two failures a user reported on the deployed site.
 
 | Test Case ID | Test Scenario | Steps | Expected Result | Actual Result | Pass/Fail |
 |---|---|---|---|---|---|
@@ -179,6 +179,8 @@ These run two separate browser contexts (two independent players) against the pr
 | ON-03 | Relay route alone | Force the Nostr relay route in both browsers; create, join, play e4 e5 | Game connects and moves sync without the PeerJS server | As expected | Pass |
 | ON-04 | PeerJS route alone | Force the PeerJS route in both browsers; create, join, play e4 e5 | Game connects and moves sync without the relays | As expected | Pass |
 | ON-05 | PeerJS server down (reported failure) | Block all traffic to the PeerJS server in both browsers, both routes on; create, join, play e4 e5 | Code is still shown; game connects through the relays automatically; moves sync | As expected | Pass |
+| ON-06 | Broker relay route alone | Force the relay route in both browsers; create, join, play e4 e5 | Game connects with no direct (WebRTC) link; moves sync through the broker | As expected | Pass |
+| ON-07 | Strict network: direct connections impossible (reported failure) | Remove WebRTC from both browsers, all routes on; create, join, play e4 e5 | PeerJS and Nostr routes cannot connect; the game still connects through the relay; moves sync | As expected | Pass |
 
 ## 10.7a Performance tests (NFR-02)
 
@@ -217,6 +219,7 @@ These were not automated. They should be checked by a person during the demonstr
 | BUG-08 | User on the deployed site (9 Dec) | "Could not reach the matchmaking server" when creating an online game | The free public PeerJS server was unreachable from the user's network; online play depended on that single server | Added a second, independent matchmaking route (Trystero over several public Nostr relays). Both routes run at once and the first to connect is used | ON-03, ON-04, ON-05 pass |
 | BUG-09 | ON-04 | A host could crash with "Cannot access 'r' before initialization" when the guest's first message arrived very quickly | Buffered messages were replayed inside `onMessage()` before the caller had stored its unsubscribe function | Buffered messages are now replayed after `onMessage()` returns | UT-66, ON-01…05 pass |
 | BUG-10 | ST-02 | A quick click on a target square could be ignored while a piece from an earlier move was still sliding over that square | The press landed on the animating piece, and the board acted on that piece's own square instead of the square under the pointer | A plain click now acts on the square under the pointer; pointer handlers read the drag from a ref so a fast press is never lost | ST-02 passes 6/6 repeated runs and in the full run |
+| BUG-11 | ON-07 | A friend on another network could not join with the invite code | Both earlier routes need a direct WebRTC link between the two devices; strict networks (mobile data, campus Wi-Fi) often block it, and the free TURN fallback is unreliable. A host whose phone switched apps to share the code could also lose its registration with the PeerJS server | Added a third route that relays encrypted messages through public MQTT brokers over wss:// (no direct link needed); the PeerJS host re-registers after losing the server; the opponent-left timeout is 30 s so switching apps briefly does not end a game | ON-06, ON-07 pass; real cross-network check is MT-04 |
 
 ## 10.10 Known limitations and technical debt
 
@@ -229,7 +232,7 @@ These were not automated. They should be checked by a person during the demonstr
 | L-05 | 17 lint warnings (React Compiler advice: setState in effects, refs read during render, fast-refresh exports) | None observed in behaviour or tests | Refactor the controller hook to derive more state during render |
 | L-06 | PGN export exists in code (`toPgn`) but has no button in the UI | Not user-visible | Add "Copy PGN" to the Game Over screen |
 | L-07 | Automated browser tests only in Chrome | Other browsers rely on standard APIs but are untested (MT-03) | Add Firefox/WebKit projects to Playwright |
-| L-08 | Online play depends on free public services: the PeerJS server and Nostr relays (to find each other) and PeerJS's TURN relays (when a direct connection is impossible) | If all of them are unreachable, online games cannot start (other modes still work). Some strict corporate/university networks block WebRTC | Run your own PeerServer/relay (supported via `VITE_PEER_HOST`, `VITE_NOSTR_RELAYS`) |
+| L-08 | Online play depends on free public services: the PeerJS server, Nostr relays and MQTT brokers | If all of them are unreachable, online games cannot start (other modes still work). Moves sent through the brokers are encrypted with a key derived from the 6-character code, which protects them from casual reading but not from a determined attacker | Run your own servers (supported via `VITE_PEER_HOST`, `VITE_NOSTR_RELAYS`, `VITE_RELAY_BROKERS`) |
 | L-09 | Online games are untimed, have no take-backs, and cannot be resumed after a disconnect | Keeps both boards consistent without a server | Add a server-side game record |
 
 ## 10.11 Requirements coverage

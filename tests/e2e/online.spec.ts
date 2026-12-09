@@ -54,17 +54,25 @@ test('ON-01 two browsers play online with a join code (real WebRTC, both matchma
 });
 
 test('ON-02 invite link opens the lobby with the code filled in; unknown code shows an error', async ({ page }) => {
+  test.setTimeout(90_000);
   await page.goto('./?join=k7q2mx');
   await expect(page.getByTestId('join-code')).toHaveValue('K7Q2MX');
   await page.getByTestId('online-join').click();
-  await expect(page.getByTestId('join-error')).toContainText('No game found', { timeout: 40_000 });
+  await expect(page.getByTestId('join-error')).toContainText('No game found', { timeout: 60_000 });
 });
 
 /** Connects two fresh browsers with only one matchmaking route enabled, then plays two moves. */
-async function connectWithRoute(browser: import('@playwright/test').Browser, route: 'peerjs' | 'nostr' | 'both', peerServerDown = false) {
+async function connectWithRoute(browser: import('@playwright/test').Browser, route: 'peerjs' | 'nostr' | 'relay' | 'all', peerServerDown = false, noDirectLink = false) {
   const ctxs = [await browser.newContext(), await browser.newContext()];
   for (const c of ctxs) {
-    if (route !== 'both') await c.addInitScript((r) => localStorage.setItem('royal-gambit:signalling', r), route);
+    if (route !== 'all') await c.addInitScript((r) => localStorage.setItem('royal-gambit:signalling', r), route);
+    if (noDirectLink) {
+      // Simulate a network where direct device-to-device (WebRTC) connections never succeed.
+      await c.addInitScript(() => {
+        // @ts-expect-error test-only override
+        delete window.RTCPeerConnection;
+      });
+    }
     if (peerServerDown) {
       // Simulate the public PeerJS server being unreachable (the failure reported by a user).
       await c.route(/127\.0\.0\.1:9000/, (r) => r.abort());
@@ -96,5 +104,13 @@ test('ON-04 online game connects through the PeerJS route alone (relays unavaila
 });
 
 test('ON-05 when the PeerJS server is down, the game still connects automatically through the relays', async ({ browser }) => {
-  await connectWithRoute(browser, 'both', true);
+  await connectWithRoute(browser, 'all', true);
+});
+
+test('ON-06 online game connects through the broker relay route alone', async ({ browser }) => {
+  await connectWithRoute(browser, 'relay');
+});
+
+test('ON-07 when direct connections are impossible (strict network), the game still connects through the relay', async ({ browser }) => {
+  await connectWithRoute(browser, 'all', false, true);
 });
