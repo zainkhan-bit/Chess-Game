@@ -21,6 +21,9 @@ export abstract class BaseLink implements Link {
   closed = false;
   /** Time the last message (including heartbeats) arrived. */
   lastSeen = Date.now();
+  private markActive!: () => void;
+  /** Resolves when the first message arrives (without consuming it). */
+  readonly active = new Promise<void>((r) => (this.markActive = r));
 
   abstract send(msg: NetMessage): void;
   protected abstract shutdown(): void;
@@ -29,6 +32,7 @@ export abstract class BaseLink implements Link {
     const msg = parseMessage(data);
     if (!msg) return; // ignore malformed input
     this.lastSeen = Date.now();
+    this.markActive();
     if (msg.type === 'ping') return;
     if (this.listeners.size === 0) this.buffer.push(msg);
     else this.listeners.forEach((l) => l(msg));
@@ -44,7 +48,14 @@ export abstract class BaseLink implements Link {
     this.listeners.add(cb);
     const pending = this.buffer;
     this.buffer = [];
-    pending.forEach((m) => cb(m));
+    // Replay buffered messages after returning, so the caller can store its unsubscribe function first.
+    if (pending.length)
+      queueMicrotask(() => {
+        for (const m of pending) {
+          if (this.listeners.has(cb)) cb(m);
+          else this.buffer.push(m); // unsubscribed meanwhile: keep for the next listener
+        }
+      });
     return () => void this.listeners.delete(cb);
   }
 

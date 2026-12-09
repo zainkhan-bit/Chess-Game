@@ -58,7 +58,7 @@ The repository includes `vercel.json`, so Vercel needs no extra settings.
 4. After about a minute Vercel shows the public address, e.g. `https://chess-game-xxxx.vercel.app`. Share it: anyone can open it, create an online game and send the join code to a friend.
 5. Every push to the `main` branch deploys automatically.
 
-Online play uses the free public PeerJS server to introduce the two browsers, so nothing else needs to be deployed. To use your own signalling server instead, run a PeerServer (`npx peerjs --port 9000`) somewhere public and set these environment variables in Vercel (Project → Settings → Environment Variables), then redeploy:
+Online play uses two free public matchmaking routes at the same time (the PeerJS server and several Nostr relays) to introduce the two browsers, so nothing else needs to be deployed. To use your own servers instead, set these environment variables in Vercel (Project → Settings → Environment Variables), then redeploy:
 
 | Variable | Example |
 |---|---|
@@ -66,6 +66,7 @@ Online play uses the free public PeerJS server to introduce the two browsers, so
 | `VITE_PEER_PORT` | `443` |
 | `VITE_PEER_PATH` | `/` |
 | `VITE_PEER_SECURE` | `true` |
+| `VITE_NOSTR_RELAYS` | `wss://relay.example.com,wss://relay2.example.com` |
 
 ## 12.5 Run the tests
 

@@ -2,7 +2,7 @@ import { defineConfig, devices } from '@playwright/test';
 
 /**
  * UI / system tests run against the production build served by `vite preview`.
- * The online tests use a local PeerJS server (started below) instead of the public one.
+ * The online tests use a local PeerJS server and a local Nostr relay (started below) instead of public ones.
  * Set CHROME_PATH to use a locally installed Chrome instead of Playwright's bundled browser.
  */
 const executablePath = process.env.CHROME_PATH;
@@ -31,11 +31,18 @@ export default defineConfig({
       timeout: 60_000,
     },
     {
+      // Local Nostr relay for the second matchmaking route (Trystero).
+      command: 'node scripts/test-nostr-relay.mjs',
+      port: 7777,
+      reuseExistingServer: true,
+      timeout: 30_000,
+    },
+    {
       command: 'npm run build && npx vite preview --port 4173 --strictPort',
       url: 'http://localhost:4173',
       reuseExistingServer: true,
       timeout: 120_000,
-      env: { VITE_PEER_HOST: '127.0.0.1', VITE_PEER_PORT: '9000', VITE_PEER_PATH: '/', VITE_PEER_SECURE: 'false' },
+      env: { VITE_PEER_HOST: '127.0.0.1', VITE_PEER_PORT: '9000', VITE_PEER_PATH: '/', VITE_PEER_SECURE: 'false', VITE_NOSTR_RELAYS: 'ws://127.0.0.1:7777' },
     },
   ],
 });

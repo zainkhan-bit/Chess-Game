@@ -9,7 +9,7 @@ import { Segmented } from '../components/ui/Segmented';
 import { TopBar } from '../components/ui/TopBar';
 import type { Color } from '../core/types';
 import type { Link } from '../net/link';
-import { hostGame as defaultHost, joinGame as defaultJoin, type HostedGame } from '../net/peerLink';
+import { hostGame as defaultHost, joinGame as defaultJoin, type HostedGame } from '../net/matchmaking';
 import { normalizeCode, PROTOCOL_VERSION } from '../net/protocol';
 import type { ColorChoice } from './DifficultyScreen';
 

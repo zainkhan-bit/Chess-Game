@@ -29,6 +29,8 @@ test('ST-02 PvP stalemate scenario is detected as a draw', async ({ page }) => {
   const moves = [['e2', 'e3'], ['a7', 'a5'], ['d1', 'h5'], ['a8', 'a6'], ['h5', 'a5'], ['h7', 'h5'], ['h2', 'h4'], ['a6', 'h6'], ['a5', 'c7'], ['f7', 'f6'], ['c7', 'd7'], ['e8', 'f7'], ['d7', 'b7'], ['d8', 'd3'], ['b7', 'b8'], ['d3', 'h7'], ['b8', 'c8'], ['f7', 'g6'], ['c8', 'e6']];
   for (const [i, [f, t]] of moves.entries()) {
     await clickSquare(page, f);
+    // Wait for the piece to be selected before clicking the target (as a human would).
+    await expect(page.locator(`[data-square="${f}"]`)).toHaveAttribute('aria-selected', 'true');
     await clickSquare(page, t);
     // Wait for the move to register (as a human would) before playing the next one.
     if (i < moves.length - 1) await expect(page.getByTestId('ply-count')).toHaveText(new RegExp(`^${i + 1} pl`));

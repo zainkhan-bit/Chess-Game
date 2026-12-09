@@ -149,5 +149,6 @@ The layout switches to one column: opponent card, board, your card, then the sta
 | No sound | Check that Sound effects is on in Settings and your device is not muted. Browsers only allow sound after you have clicked on the page |
 | "Continue Saved Game" is missing | Only unfinished games are saved. Finished games are not saved, and clearing browser data removes the save |
 | I can't move a piece | Make sure it is your turn (see the status badge) and, against the computer, wait until "AI thinking…" disappears |
+| "Could not reach any matchmaking server" | The game tries two independent services at once; both were unreachable from your network. Check the internet connection or try another network (e.g. mobile data) |
 | "No game found with that code" | Check the code with your friend. The host must keep the lobby page open; if they closed it, they need to create a new game |
 | Online game says "Opponent left" | The other player closed the page or lost their connection. Go back to the menu and create a new game |

@@ -15,7 +15,7 @@
 | Engine | stockfish (npm), `stockfish-19-lite-single` WASM | 19 | Strong open-source engine, runs offline in a worker |
 | Fonts | @fontsource/inter, @fontsource/playfair-display | 5 | Self-hosted fonts, no external requests |
 | Tests | Vitest + Testing Library + jsdom; Playwright | 5 / 1.65 | Unit/integration and real-browser UI/system tests |
-| Online play | PeerJS (+ `peer` PeerServer for tests) | 1.5 / 1.0 | WebRTC data channels with free signalling, no server of our own |
+| Online play | PeerJS (+ `peer` PeerServer for tests), Trystero (Nostr) | 1.5 / 1.0, 0.27 | WebRTC data channels with two independent free matchmaking routes, no server of our own |
 | Lint | oxlint | 1.9 | Fast linting with React rules |
 
 ## 9.2 Project structure
@@ -31,7 +31,7 @@ chess-game/
 │   ├── core/                  # DOMAIN: rules wrapper, piece tracking, notation, types
 │   ├── ai/                    # AI: Stockfish worker, fallback engine, UCI, difficulty
 │   ├── state/                 # reducer, controller hook, settings, persistence, stats
-│   ├── net/                   # ONLINE: join codes, message protocol, PeerJS link
+│   ├── net/                   # ONLINE: join codes, protocol, PeerJS + Nostr routes, matchmaking
 │   ├── audio/sound.ts         # Web Audio sound effects
 │   ├── components/ui/         # design-system components
 │   ├── components/board/      # chessboard + promotion dialog
@@ -98,7 +98,10 @@ React needs a stable `key` per piece to animate it from one square to another. `
 
 ### Online play (`src/net/*`, `OnlineLobbyScreen.tsx`)
 - **Join code:** 6 characters from an alphabet without look-alikes (no 0/O, 1/I/L). The host registers the PeerJS id `royal-gambit-v1-<CODE>` with the signalling server; if the id is taken a new code is drawn.
-- **Connection:** PeerJS opens a WebRTC data channel between the two browsers. The free public PeerJS server is used for signalling and its free TURN relays help when direct connection is impossible. `VITE_PEER_*` environment variables switch to a self-hosted PeerServer (the end-to-end tests use a local one).
+- **Two matchmaking routes at once** (`src/net/matchmaking.ts`): the two browsers must first find each other before they can open a direct WebRTC data channel. To avoid depending on one free server, both routes run in parallel:
+  - **PeerJS** (`peerLink.ts`): the host registers the code with the public PeerJS server; the guest connects to it.
+  - **Trystero over Nostr** (`nostrLink.ts`): both join a room named after the code; the WebRTC offer/answer is exchanged through 5 independent public Nostr relays.
+  The guest uses whichever route connects first and sends its `hello` on it; the host keeps the route on which the `hello` arrives and closes the other. If one route is down (as happened with the PeerJS server on 9 Dec, BUG-08), the other still connects. Free TURN relays published with PeerJS help when a direct connection is impossible. `VITE_PEER_*` and `VITE_NOSTR_RELAYS` switch to self-hosted servers (the end-to-end tests use local ones), and `localStorage['royal-gambit:signalling'] = 'peerjs' | 'nostr'` forces one route for troubleshooting.
 - **Handshake:** guest → `hello {name, version}`; host → `start {hostName, guestColor, version}`. Different versions are refused with a message.
 - **Sync:** a local move is applied, then sent as `move {game, ply, move}`. The receiver checks the game number, that `ply` equals its history length and that it is the remote side's turn, then dispatches it through the same reducer, which re-validates it. Resign and rematch (colours swap) are messages too.
 - **Liveness:** `bye` on page close, and a `ping` every 3 s; 12 s of silence marks the opponent as gone.
@@ -128,3 +131,4 @@ React needs a stable `key` per piece to animate it from one square to another. `
 | Inter, Playfair Display | Rasmus Andersson; Claus Eggers Sørensen | SIL OFL 1.1 |
 | React, Vite, Tailwind CSS, Framer Motion | respective authors | MIT |
 | PeerJS, PeerServer | PeerJS contributors | MIT |
+| Trystero | Dan Motzenbecker | MIT |

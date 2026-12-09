@@ -13,10 +13,10 @@ A phase is marked **Complete** only when its deliverables exist in the repositor
 | 3 | UI/UX design (Figma) | ✅ Complete | [Figma file](https://www.figma.com/design/ejFqNkEdtjbYU6qj0lznAF) (design system + 8 screens), [exports](docs/design/figma-exports/), [08-UI-UX-Design.md](docs/08-UI-UX-Design.md) |
 | 4 | System design | ✅ Complete | [06-System-Design.md](docs/06-System-Design.md), [07-UML-Diagrams.md](docs/07-UML-Diagrams.md), [diagrams/](docs/diagrams/) (9 diagrams, source + PNG + SVG) |
 | 5 | Implementation | ✅ Complete | `src/` – all required features and extras; [09-Implementation.md](docs/09-Implementation.md) |
-| 6 | Testing | ✅ Complete (4 manual checks pending) | `tests/`; [10-Testing-Report.md](docs/10-Testing-Report.md) – 104/104 automated tests pass. Manual checks MT-01…04 (sound by ear, real touch device, other browsers, online play across two networks) to be done during the demo |
+| 6 | Testing | ✅ Complete (4 manual checks pending) | `tests/`; [10-Testing-Report.md](docs/10-Testing-Report.md) – 107/107 automated tests pass. Manual checks MT-01…04 (sound by ear, real touch device, other browsers, online play across two networks) to be done during the demo |
 | 7 | Deployment documentation | ✅ Complete | [11-User-Manual.md](docs/11-User-Manual.md), [12-Installation-Guide.md](docs/12-Installation-Guide.md), [README.md](README.md), [DEMO_GUIDE.md](DEMO_GUIDE.md) |
 | 8 | Closure | ✅ Complete | [13-Final-Report.md](docs/13-Final-Report.md) |
-| 9 | Enhancement: online play with join codes | ✅ Complete (internet test on the deployed site pending, MT-04) | `src/net/`, `src/screens/OnlineLobbyScreen.tsx`; SRS FR-36…38; tests UT-62…66, IT-13…17, ON-01…02 |
+| 9 | Enhancement: online play with join codes | ✅ Complete (internet test on the deployed site pending, MT-04) | `src/net/`, `src/screens/OnlineLobbyScreen.tsx`; SRS FR-36…38; tests UT-62…66, IT-13…17, ON-01…05 |
 | – | Version control / hosting | ✅ Complete | Source on GitHub: <https://github.com/zainkhan-bit/Chess-Game>. Live on Vercel: <https://chess-game-kappa-five.vercel.app> |
 
 ## Log
@@ -48,6 +48,11 @@ A phase is marked **Complete** only when its deliverables exist in the repositor
 - Requested after the main delivery: deploy so anyone can play using a code.
 - Added a Play Online mode: host gets a 6-character code and invite link; guest joins by code. Peer-to-peer over WebRTC (PeerJS), so the app stays a static site that Vercel can host.
 - Tested with 5 unit, 5 integration and 2 two-browser end-to-end tests; found and fixed BUG-07 (closed tab not noticed).
+
+### Fix: online matchmaking (9 Dec 2026)
+- User reported "Could not reach the matchmaking server" on the deployed site: the single free PeerJS server was unreachable.
+- Added a second, independent route (Trystero over Nostr relays); both run at once (BUG-08). Fixed a message-replay crash found while testing (BUG-09) and a lost-click bug on the board when moving quickly (BUG-10).
+- New tests ON-03…ON-05, including one that blocks the PeerJS server entirely.
 
 ### Next steps (optional)
 - Perform manual checks MT-01…MT-04.

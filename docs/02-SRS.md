@@ -117,7 +117,7 @@ Current versions of Chrome, Edge, Firefox or Safari with JavaScript and WebAssem
 | FR-33 | Statistics | Low | Stats | UT-59…UT-61, ST-01 |
 | FR-34 | Instructions | Medium | UI | UI-01 |
 | FR-35 | Keyboard play | Medium | Chessboard | UI-04 |
-| FR-36 | Online game with join code / invite link | High | Online (net) | UT-62, IT-13, IT-17, ON-01, ON-02 |
+| FR-36 | Online game with join code / invite link | High | Online (net) | UT-62, IT-13, IT-17, ON-01…ON-05 |
 | FR-37 | Online move sync and validation | High | Online, Game state | UT-63, UT-64, IT-14, ON-01 |
 | FR-38 | Online resign, rematch, opponent left | Medium | Online, Game state | IT-15, IT-16, ON-01 |
 
@@ -142,7 +142,7 @@ Current versions of Chrome, Edge, Firefox or Safari with JavaScript and WebAssem
 | NFR-15 | Cost | No paid services | Only open-source dependencies | package.json |
 | NFR-16 | Robustness | Corrupt saved data does not crash the app | Corrupt saves are discarded | UT-58 |
 | NFR-17 | Robustness | Malformed or malicious network data cannot corrupt a game | Messages are schema-checked; moves validated by the rules engine; wrong ply/turn ignored | UT-63, IT-14 |
-| NFR-18 | Availability | Online play needs no server of our own | Free PeerJS signalling + WebRTC; deployable as a static site on Vercel | ON-01, Installation guide |
+| NFR-18 | Availability | Online play needs no server of our own and survives one matchmaking service being down | Two free matchmaking routes (PeerJS server, Nostr relays) in parallel + WebRTC; deployable as a static site on Vercel | ON-01, ON-03…ON-05 |
 
 ## 2.4 Use case model
 

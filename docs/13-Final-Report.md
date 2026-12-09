@@ -5,7 +5,7 @@
 **Date:** 8 December 2026
 
 ## 13.1 Abstract
-Royal Gambit is a web-based chess game that enforces the complete rules of chess, supports local two-player games and games against the Stockfish engine at three difficulty levels, and presents them in a premium, animated, responsive interface designed in Figma. The project followed the SDLC from proposal and requirements through design, implementation, testing and deployment documentation. After delivery, online play with join codes was added. The final system passes 104 automated tests (66 unit, 17 integration, 11 UI, 4 system, 2 two-browser online, 3 performance, 1 screenshot capture), and the rules core has 97 % statement coverage.
+Royal Gambit is a web-based chess game that enforces the complete rules of chess, supports local two-player games and games against the Stockfish engine at three difficulty levels, and presents them in a premium, animated, responsive interface designed in Figma. The project followed the SDLC from proposal and requirements through design, implementation, testing and deployment documentation. After delivery, online play with join codes was added. The final system passes 107 automated tests (66 unit, 17 integration, 11 UI, 4 system, 5 two-browser online, 3 performance, 1 screenshot capture), and the rules core has 97 % statement coverage.
 
 ## 13.2 Introduction
 Free chess games tend to be either heavy commercial platforms or minimal projects with missing rules and dated interfaces. Our goal was a free, offline-capable game with correct rules, a real computer opponent and a modern design, built with proper engineering practice. See the [Proposal](01-Project-Proposal.md).
@@ -19,7 +19,7 @@ Free chess games tend to be either heavy commercial platforms or minimal project
 | Figma design before implementation | Achieved | [Figma file](https://www.figma.com/design/ejFqNkEdtjbYU6qj0lznAF), [UI/UX doc](08-UI-UX-Design.md) |
 | Drag-and-drop, click-to-move, hints, highlights, animations | Achieved | UI-02…UI-04, IT-01…IT-03 |
 | Undo, restart, resign, flip, clock, sound, themes, stats, save/resume | Achieved (sound checked by code and error-free run; listening test pending, MT-01) | UT-40…46, UT-57…61, IT-05, IT-06, IT-10, IT-12, UI-05, UI-08, UI-10, ST-04 |
-| Online play with a join code (enhancement) | Achieved; internet test on the deployed site pending (MT-04) | UT-62…66, IT-13…17, ON-01, ON-02 |
+| Online play with a join code (enhancement) | Achieved; internet test on the deployed site pending (MT-04) | UT-62…66, IT-13…17, ON-01…ON-05 |
 | Automated testing with a report | Achieved | [Testing Report](10-Testing-Report.md) |
 | Full documentation | Achieved | [Documentation index](00-README.md) |
 
@@ -44,11 +44,11 @@ React 19 + TypeScript + Tailwind + Framer Motion on Vite. chess.js provides move
 | Integration | 17 | 17 |
 | UI | 11 | 11 |
 | System | 4 | 4 |
-| Online (two browsers) | 2 | 2 |
+| Online (two browsers) | 5 | 5 |
 | Performance | 3 | 3 |
 | Screenshot capture | 1 | 1 |
 
-Seven defects were found and fixed during testing (for example, a drag that failed immediately after an illegal drop, and layout issues found by reviewing screenshots). Four manual checks (sound, real touch device, non-Chrome browsers, online play across two networks) are listed for the demonstration. Full results: [Testing Report](10-Testing-Report.md).
+Nine defects were found and fixed (including one reported by a user on the deployed site) (for example, a drag that failed immediately after an illegal drop, and layout issues found by reviewing screenshots). Four manual checks (sound, real touch device, non-Chrome browsers, online play across two networks) are listed for the demonstration. Full results: [Testing Report](10-Testing-Report.md).
 
 ## 13.9 Team contribution
 

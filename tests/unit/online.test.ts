@@ -47,13 +47,20 @@ describe('Online play', () => {
     expect(loadSavedGame()!.history[0].san).toBe('d4');
   });
 
-  it('UT-66 in-memory link delivers messages in order, buffers early ones and reports closing', async () => {
+  it('UT-66 link delivers messages in order, buffers early ones (safe to unsubscribe in the handler) and reports closing', async () => {
     const [a, b] = createMemoryLinkPair();
     a.send({ type: 'resign', game: 1 });
     a.send({ type: 'move', game: 1, ply: 0, move: { from: 'e2', to: 'e4' } });
     await Promise.resolve();
     const got: string[] = [];
+    const off = b.onMessage((m) => {
+      got.push(m.type);
+      off(); // unsubscribing inside the handler must be safe; the rest stays buffered
+    });
+    await Promise.resolve();
+    expect(got).toEqual(['resign']);
     b.onMessage((m) => got.push(m.type));
+    await Promise.resolve();
     expect(got).toEqual(['resign', 'move']);
     let closed = false;
     b.onClose(() => (closed = true));

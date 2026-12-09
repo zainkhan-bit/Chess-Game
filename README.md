@@ -17,7 +17,7 @@ A complete, browser-based chess game built as a university Software Development 
 
 **Gameplay**
 - Player vs Player (same device) with custom names
-- **Play Online:** create a game, share the 6-character code or invite link, and a friend on another device joins (peer-to-peer WebRTC via PeerJS; no server or account needed)
+- **Play Online:** create a game, share the 6-character code or invite link, and a friend on another device joins (peer-to-peer WebRTC; two independent free matchmaking routes, PeerJS and Nostr relays, so it still connects if one is down; no server or account needed)
 - Player vs Computer: Easy, Medium, Hard (Stockfish 19 in WebAssembly, with a built-in fallback engine); play as White, Black or Random
 - All rules: legal moves for every piece, check, checkmate, stalemate, castling (both sides, all conditions), en passant, promotion to any piece, insufficient material, threefold repetition, fifty-move rule
 - Drag-and-drop **and** click-to-move, plus full keyboard control
@@ -36,7 +36,7 @@ A complete, browser-based chess game built as a university Software Development 
 
 ## Technology
 
-React 19 · TypeScript 7 · Vite 8 · Tailwind CSS 4 · Framer Motion · chess.js · Stockfish 19 (WASM) · PeerJS (WebRTC) · Vitest · Testing Library · Playwright. No paid services or APIs.
+React 19 · TypeScript 7 · Vite 8 · Tailwind CSS 4 · Framer Motion · chess.js · Stockfish 19 (WASM) · PeerJS + Trystero (WebRTC) · Vitest · Testing Library · Playwright. No paid services or APIs.
 
 ## Prerequisites
 
@@ -76,10 +76,10 @@ Details and optional self-hosted signalling: [Installation Guide §12.4a](docs/1
 npm test                        # 83 unit + integration tests
 npm run test:coverage           # with coverage
 npx playwright install chromium # once
-npm run test:e2e                # 21 browser tests: UI, system, online, performance, screenshots
+npm run test:e2e                # 24 browser tests: UI, system, online, performance, screenshots
 ```
 
-Latest results (8 Dec 2026): **104 of 104 automated tests passed.** See the [Testing Report](docs/10-Testing-Report.md).
+Latest results (9 Dec 2026): **107 of 107 automated tests passed.** See the [Testing Report](docs/10-Testing-Report.md).
 
 ## How to play
 
@@ -96,7 +96,7 @@ Full instructions: [User Manual](docs/11-User-Manual.md).
 ```
 src/core        chess rules wrapper, move validation, piece tracking, notation
 src/ai          Stockfish worker, fallback engine, difficulty levels
-src/net         online play: join codes, message protocol, PeerJS link
+src/net         online play: join codes, message protocol, PeerJS + Nostr matchmaking
 src/state       game reducer, controller hook, settings, save/resume, statistics
 src/components  design-system UI, chessboard, game panels
 src/screens     the eight screens
@@ -119,6 +119,6 @@ docs/           SDLC documentation, diagrams, Figma exports, screenshots
 - [Stockfish](https://stockfishchess.org) via the [`stockfish`](https://www.npmjs.com/package/stockfish) npm package – GPL-3.0
 - Chess pieces: "Cburnett" set by Colin M.L. Burnett – CC BY-SA 3.0 / GPL / BSD
 - Fonts: Inter and Playfair Display – SIL Open Font License
-- React, Vite, Tailwind CSS, Framer Motion, PeerJS – MIT
+- React, Vite, Tailwind CSS, Framer Motion, PeerJS, Trystero – MIT
 
 Because the distributed app includes Stockfish (GPL-3.0), the project source is provided with it.

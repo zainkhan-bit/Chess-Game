@@ -1,11 +1,11 @@
 /**
- * PeerJS implementation of `Link`: host a game under a join code, or join one by code.
+ * First matchmaking route for online play – PeerJS: host a game under a join code, or join one by code.
  * By default the free public PeerJS cloud server is used for signalling; set VITE_PEER_HOST
  * (and optionally VITE_PEER_PORT, VITE_PEER_PATH, VITE_PEER_SECURE) to use your own PeerServer.
  */
 import Peer, { type DataConnection, type PeerOptions } from 'peerjs';
 import { BaseLink, type Link } from './link';
-import { generateCode, peerIdForCode, type NetMessage } from './protocol';
+import { peerIdForCode, type NetMessage } from './protocol';
 
 const CONNECT_TIMEOUT_MS = 20_000;
 const HEARTBEAT_MS = 3_000;
@@ -75,52 +75,42 @@ export interface HostedGame {
   cancel(): void;
 }
 
-/** Registers a join code with the signalling server. Retries with a new code if one is taken. */
-export async function hostGame(attempts = 3): Promise<HostedGame> {
-  for (let i = 0; i < attempts; i++) {
-    const code = generateCode();
-    const peer = new Peer(peerIdForCode(code), peerOptions());
-    const opened = await new Promise<true | 'taken' | Error>((resolve) => {
-      peer.on('open', () => resolve(true));
-      peer.on('error', (e) => resolve(e.type === 'unavailable-id' ? 'taken' : new Error(friendlyError(e.type))));
+/** Registers `code` with the PeerJS server. `ready` rejects if the server cannot be reached. */
+export function hostViaPeerJs(code: string): { ready: Promise<void>; opponent: Promise<Link>; cancel(): void } {
+  const peer = new Peer(peerIdForCode(code), peerOptions());
+  let cancelled = false;
+  let taken = false;
+  const ready = new Promise<void>((resolve, reject) => {
+    peer.on('open', () => resolve());
+    peer.on('error', (e) => reject(new Error(e.type === 'unavailable-id' ? 'Code already in use.' : friendlyError(e.type))));
+  });
+  const opponent = new Promise<Link>((resolve, reject) => {
+    peer.on('connection', (conn) => {
+      if (taken) {
+        conn.on('open', () => conn.close()); // game is full
+        return;
+      }
+      taken = true;
+      conn.on('open', () => resolve(new PeerLink(peer, conn)));
     });
-    if (opened === 'taken') {
-      peer.destroy();
-      continue;
-    }
-    if (opened instanceof Error) {
-      peer.destroy();
-      throw opened;
-    }
-    let cancelled = false;
-    const opponent = new Promise<Link>((resolve, reject) => {
-      let taken = false;
-      peer.on('connection', (conn) => {
-        if (taken) {
-          conn.on('open', () => conn.close()); // game is full
-          return;
-        }
-        taken = true;
-        conn.on('open', () => resolve(new PeerLink(peer, conn)));
-      });
-      peer.on('error', (e) => {
-        if (!taken && !cancelled) reject(new Error(friendlyError(e.type)));
-      });
+    peer.on('error', (e) => {
+      if (!taken && !cancelled) reject(new Error(friendlyError(e.type)));
     });
-    return {
-      code,
-      opponent,
-      cancel: () => {
-        cancelled = true;
-        peer.destroy();
-      },
-    };
-  }
-  throw new Error('Could not create a game code. Please try again.');
+  });
+  ready.catch(() => peer.destroy());
+  opponent.catch(() => undefined);
+  return {
+    ready,
+    opponent,
+    cancel: () => {
+      cancelled = true;
+      if (!taken) peer.destroy();
+    },
+  };
 }
 
 /** Connects to the host that registered `code`. */
-export function joinGame(code: string): { link: Promise<Link>; cancel(): void } {
+export function joinViaPeerJs(code: string): { link: Promise<Link>; cancel(): void } {
   const peer = new Peer(peerOptions());
   let done = false;
   const link = new Promise<Link>((resolve, reject) => {
@@ -148,13 +138,14 @@ export function joinGame(code: string): { link: Promise<Link>; cancel(): void } 
   return {
     link,
     cancel: () => {
+      if (done) return; // a connected link is closed through Link.close()
       done = true;
       peer.destroy();
     },
   };
 }
 
-function friendlyError(type: string): string {
+export function friendlyError(type: string): string {
   switch (type) {
     case 'peer-unavailable':
       return 'No game found with that code. Check the code, or ask your friend to create a new game.';

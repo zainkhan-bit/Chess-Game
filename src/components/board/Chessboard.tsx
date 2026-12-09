@@ -42,7 +42,14 @@ export function Chessboard(props: ChessboardProps) {
   const { pieces, orientation, selected, targets, lastMove, checkSquare, checkmated, showLegalMoves = true, showLastMove = true, showCoordinates = true, animate = true, canDrag, onSquareClick, onDrop } = props;
   const boardRef = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState(0);
-  const [drag, setDrag] = useState<DragState | null>(null);
+  const [drag, setDragState] = useState<DragState | null>(null);
+  // Pointer handlers read the drag from a ref: a fast click can deliver pointerup before React has
+  // re-rendered with the drag that pointerdown started, and a stale closure would then lose the press.
+  const dragRef = useRef<DragState | null>(null);
+  const setDrag = (d: DragState | null) => {
+    dragRef.current = d;
+    setDragState(d);
+  };
   const [focus, setFocus] = useState<Square>(orientation === 'w' ? 'e2' : 'e7');
   const squareRefs = useRef(new Map<Square, HTMLButtonElement>());
 
@@ -66,21 +73,26 @@ export function Chessboard(props: ChessboardProps) {
     return { x: e.clientX - r.left, y: e.clientY - r.top };
   };
 
-  const suppressClick = useRef(false);
+  // A press on a square button that the drag logic handles must not also count as a click on that square.
+  // Remember which square and when, so a stale flag can never swallow a later click on another square.
+  const suppressClick = useRef<{ square: string; at: number } | null>(null);
 
   const handlePointerDown = (e: PointerEvent<HTMLElement>, piece: TrackedPiece) => {
     if (e.button !== 0) return;
     const { x, y } = local(e);
     if (!canDrag(piece.square)) {
-      onSquareClick(piece.square); // e.g. capturing an opponent piece by clicking it
+      // e.g. capturing an opponent piece by clicking it. Use the square under the pointer: a piece that is
+      // still sliding into place can be drawn over a neighbouring square.
+      onSquareClick(squareFromPoint(x, y, size, orientation) ?? piece.square);
       return;
     }
-    if (e.currentTarget.tagName === 'BUTTON') suppressClick.current = true; // the drag logic handles this press
+    if (e.currentTarget.tagName === 'BUTTON') suppressClick.current = { square: piece.square, at: performance.now() }; // the drag logic handles this press
     e.currentTarget.setPointerCapture(e.pointerId);
     setDrag({ id: piece.id, from: piece.square, pointerId: e.pointerId, startX: x, startY: y, x, y, moved: false });
   };
 
   const handlePointerMove = (e: PointerEvent<HTMLDivElement>) => {
+    const drag = dragRef.current;
     if (!drag || e.pointerId !== drag.pointerId) return;
     const { x, y } = local(e);
     const moved = drag.moved || Math.hypot(x - drag.startX, y - drag.startY) > 4;
@@ -89,12 +101,14 @@ export function Chessboard(props: ChessboardProps) {
   };
 
   const handlePointerUp = (e: PointerEvent<HTMLDivElement>) => {
-    if (!drag || e.pointerId !== drag.pointerId) return;
+    const d = dragRef.current;
+    if (!d || e.pointerId !== d.pointerId) return;
     const { x, y } = local(e);
-    const d = drag;
     setDrag(null);
     if (!d.moved) {
-      onSquareClick(d.from);
+      // A plain click: act on the square under the pointer, which is what the player aimed at, even if
+      // the piece they pressed is still animating over it from its previous move.
+      onSquareClick(squareFromPoint(x, y, size, orientation) ?? d.from);
       return;
     }
     const to = squareFromPoint(x, y, size, orientation);
@@ -161,10 +175,9 @@ export function Chessboard(props: ChessboardProps) {
                 if (piece && canDrag(square)) handlePointerDown(e, piece);
               }}
               onClick={() => {
-                if (suppressClick.current) {
-                  suppressClick.current = false;
-                  return;
-                }
+                const sup = suppressClick.current;
+                suppressClick.current = null;
+                if (sup && sup.square === square && performance.now() - sup.at < 1000) return;
                 onSquareClick(square);
               }}
               onFocus={() => setFocus(square)}

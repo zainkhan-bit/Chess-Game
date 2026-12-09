@@ -1,7 +1,7 @@
 # 10. Testing Report
 
 **Project:** Royal Gambit · **Team:** Zain Khan (66157), Sameer Abdullah (64860)
-**Test run date:** 8 December 2026 (online play added and re-tested the same day) · **Build:** v1.0.0 · **Environment:** Linux, Node.js 22, Google Chrome (headless, via Playwright 1.65), jsdom (Vitest 5)
+**Test run date:** 8 December 2026 (online play added the same day; second matchmaking route added and re-tested on 9 December 2026) · **Build:** v1.0.0 · **Environment:** Linux, Node.js 22, Google Chrome (headless, via Playwright 1.65), jsdom (Vitest 5)
 
 ## 10.1 Summary
 
@@ -11,10 +11,10 @@
 | Integration | Vitest + Testing Library (jsdom) | 17 (IT-01 … IT-17) | 17 | 0 | `npm test` |
 | UI (end-to-end, real browser) | Playwright + Chrome | 11 (UI-01 … UI-11) | 11 | 0 | `npm run test:e2e` |
 | System (end-to-end scenarios) | Playwright + Chrome | 4 (ST-01 … ST-04) | 4 | 0 | `npm run test:e2e` |
-| Online play (two real browsers) | Playwright + Chrome + local PeerJS server | 2 (ON-01, ON-02) | 2 | 0 | `npm run test:e2e` |
+| Online play (two real browsers) | Playwright + Chrome + local PeerJS server and Nostr relay | 5 (ON-01 … ON-05) | 5 | 0 | `npm run test:e2e` |
 | Performance | Playwright + Chrome | 3 (PERF-01 … PERF-03) | 3 | 0 | `npm run test:e2e` |
 | Screenshot capture | Playwright | 1 | 1 | 0 | `npm run screenshots` |
-| **Total automated** | | **104** | **104** | **0** | |
+| **Total automated** | | **107** | **107** | **0** | |
 
 Also run: `npm run typecheck` (0 errors), `npm run build` (succeeds), `npm run lint` (0 errors, 17 warnings – see §10.10, L-05).
 
@@ -119,7 +119,7 @@ Notes: the rules core exceeds the 90 % target in NFR-10. `src/ai/stockfishEngine
 | UT-63 | Incoming network messages validated | parseMessage with valid move, off-board square, negative ply, promotion to king, long name, unknown type, raw string | Valid move accepted; all malformed messages rejected; names cut to 20 characters | As expected | Pass |
 | UT-64 | Online turn rules | Online game as Black; remote move e4; try UNDO | Local player waits on White's turn; board shown from Black's side; undo unavailable | As expected | Pass |
 | UT-65 | Online games are not saved | Save a PvP game, then play and save an online game | Saved PvP game still there; online game not saved | As expected | Pass |
-| UT-66 | Message link ordering, buffering, closing | Send two messages before a listener exists; close one end | Messages delivered in order once subscribed; other end notified of close | As expected | Pass |
+| UT-66 | Message link ordering, buffering, closing | Send two messages before a listener exists; first listener unsubscribes inside its handler; add a second listener; close one end | Buffered messages are replayed after subscribing; the unread one is kept for the next listener; the other end is told about the close | As expected | Pass |
 
 ## 10.5 Integration tests
 
@@ -170,12 +170,15 @@ Notes: the rules core exceeds the 90 % target in NFR-10. `src/ai/stockfishEngine
 
 ## 10.7b Online play tests
 
-These run two separate browser contexts (two independent players) against the production build. Signalling uses a PeerJS server started locally by the test runner, because the build machine cannot reach the public PeerJS server; the WebRTC connection between the two browsers is real.
+These run two separate browser contexts (two independent players) against the production build. Online play has two matchmaking routes that run at the same time: the PeerJS server and Trystero over Nostr relays. The test runner starts a local PeerJS server and a small local Nostr relay (`scripts/test-nostr-relay.mjs`), because the build machine cannot reach the public ones; the WebRTC connection between the two browsers is real. ON-03 and ON-04 force one route each; ON-05 blocks the PeerJS server completely to reproduce the failure a user reported on the deployed site.
 
 | Test Case ID | Test Scenario | Steps | Expected Result | Actual Result | Pass/Fail |
 |---|---|---|---|---|---|
-| ON-01 | Two real browsers play online with a code | Two separate browser contexts; host creates a game (White), guest joins with the code; Fool's mate by click and drag; host clicks Rematch; guest closes the tab | Real WebRTC connection via PeerJS; names and colours exchanged; moves sync; both see the result; rematch swaps colours; host sees 'Opponent left' | As expected | Pass |
+| ON-01 | Two real browsers play online with a code (both matchmaking routes on) | Two separate browser contexts; host creates a game (White), guest joins with the code; Fool's mate by click and drag; host clicks Rematch; guest closes the tab | Real WebRTC connection via PeerJS; names and colours exchanged; moves sync; both see the result; rematch swaps colours; host sees 'Opponent left' | As expected | Pass |
 | ON-02 | Invite link and unknown code | Open ./?join=k7q2mx; click Join | Lobby opens with code 'K7Q2MX' filled in; 'No game found' error | As expected | Pass |
+| ON-03 | Relay route alone | Force the Nostr relay route in both browsers; create, join, play e4 e5 | Game connects and moves sync without the PeerJS server | As expected | Pass |
+| ON-04 | PeerJS route alone | Force the PeerJS route in both browsers; create, join, play e4 e5 | Game connects and moves sync without the relays | As expected | Pass |
+| ON-05 | PeerJS server down (reported failure) | Block all traffic to the PeerJS server in both browsers, both routes on; create, join, play e4 e5 | Code is still shown; game connects through the relays automatically; moves sync | As expected | Pass |
 
 ## 10.7a Performance tests (NFR-02)
 
@@ -211,6 +214,9 @@ These were not automated. They should be checked by a person during the demonstr
 | BUG-05 | Code review | Move counter said "1 plies" | Missing singular form | Pluralisation for ply/plies and move/moves | Visual check |
 | BUG-06 | ST-02 (intermittent) | The stalemate system test occasionally failed with 17 of 19 plies played | Test clicked the next move while the previous move was still animating; a click on a moving piece was lost. A person waits for the piece to land, so this was a test timing issue, not an app defect | The test now waits for the ply counter to update after each move (`data-testid="ply-count"`) | ST-02 passed 3 times in a row, then in the full run |
 | BUG-07 | ON-01 | When the opponent closed their browser tab, the other player was never told | WebRTC does not reliably report a closed peer | The app now sends a goodbye message when the page closes, and a heartbeat every 3 s marks the opponent as gone after 12 s of silence | ON-01 passes |
+| BUG-08 | User on the deployed site (9 Dec) | "Could not reach the matchmaking server" when creating an online game | The free public PeerJS server was unreachable from the user's network; online play depended on that single server | Added a second, independent matchmaking route (Trystero over several public Nostr relays). Both routes run at once and the first to connect is used | ON-03, ON-04, ON-05 pass |
+| BUG-09 | ON-04 | A host could crash with "Cannot access 'r' before initialization" when the guest's first message arrived very quickly | Buffered messages were replayed inside `onMessage()` before the caller had stored its unsubscribe function | Buffered messages are now replayed after `onMessage()` returns | UT-66, ON-01…05 pass |
+| BUG-10 | ST-02 | A quick click on a target square could be ignored while a piece from an earlier move was still sliding over that square | The press landed on the animating piece, and the board acted on that piece's own square instead of the square under the pointer | A plain click now acts on the square under the pointer; pointer handlers read the drag from a ref so a fast press is never lost | ST-02 passes 6/6 repeated runs and in the full run |
 
 ## 10.10 Known limitations and technical debt
 
@@ -223,7 +229,7 @@ These were not automated. They should be checked by a person during the demonstr
 | L-05 | 17 lint warnings (React Compiler advice: setState in effects, refs read during render, fast-refresh exports) | None observed in behaviour or tests | Refactor the controller hook to derive more state during render |
 | L-06 | PGN export exists in code (`toPgn`) but has no button in the UI | Not user-visible | Add "Copy PGN" to the Game Over screen |
 | L-07 | Automated browser tests only in Chrome | Other browsers rely on standard APIs but are untested (MT-03) | Add Firefox/WebKit projects to Playwright |
-| L-08 | Online play depends on the free public PeerJS signalling server and its free relay (TURN) servers | If that service is down, online games cannot start (other modes still work). Some strict corporate/university networks block WebRTC | Run your own PeerServer (supported via `VITE_PEER_HOST`) |
+| L-08 | Online play depends on free public services: the PeerJS server and Nostr relays (to find each other) and PeerJS's TURN relays (when a direct connection is impossible) | If all of them are unreachable, online games cannot start (other modes still work). Some strict corporate/university networks block WebRTC | Run your own PeerServer/relay (supported via `VITE_PEER_HOST`, `VITE_NOSTR_RELAYS`) |
 | L-09 | Online games are untimed, have no take-backs, and cannot be resumed after a disconnect | Keeps both boards consistent without a server | Add a server-side game record |
 
 ## 10.11 Requirements coverage
