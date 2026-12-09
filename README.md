@@ -2,6 +2,8 @@
 
 A complete, browser-based chess game built as a university Software Development Life Cycle (SDLC) project. Play a friend on the same device, play a friend **online with a join code**, or challenge the Stockfish engine at three difficulty levels, with every rule of chess enforced, smooth animations, and a premium interface designed in Figma.
 
+**▶ Play now: [chess-game-kappa-five.vercel.app](https://chess-game-kappa-five.vercel.app)** (no install; works on desktop and phone)
+
 ![Game screen](docs/screenshots/05-game-screen.png)
 
 ## Team
@@ -57,6 +59,10 @@ npm run preview    # serve the build → http://localhost:4173
 ```
 
 ## Deploying to Vercel
+
+The live version is deployed at **<https://chess-game-kappa-five.vercel.app>** and updates automatically on every push to `main`.
+
+To deploy your own copy:
 
 1. Sign in at [vercel.com](https://vercel.com) with GitHub and choose **Add New… → Project**.
 2. Import this repository and click **Deploy** (settings come from `vercel.json`).

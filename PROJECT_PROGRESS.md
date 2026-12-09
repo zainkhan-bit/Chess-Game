@@ -17,7 +17,7 @@ A phase is marked **Complete** only when its deliverables exist in the repositor
 | 7 | Deployment documentation | ✅ Complete | [11-User-Manual.md](docs/11-User-Manual.md), [12-Installation-Guide.md](docs/12-Installation-Guide.md), [README.md](README.md), [DEMO_GUIDE.md](DEMO_GUIDE.md) |
 | 8 | Closure | ✅ Complete | [13-Final-Report.md](docs/13-Final-Report.md) |
 | 9 | Enhancement: online play with join codes | ✅ Complete (internet test on the deployed site pending, MT-04) | `src/net/`, `src/screens/OnlineLobbyScreen.tsx`; SRS FR-36…38; tests UT-62…66, IT-13…17, ON-01…02 |
-| – | Version control / hosting | ✅ Repository / ⏳ hosting | Source on GitHub: <https://github.com/zainkhan-bit/Chess-Game>. `vercel.json` added; the Vercel project still has to be created from the repository (see Installation Guide §12.4a) |
+| – | Version control / hosting | ✅ Complete | Source on GitHub: <https://github.com/zainkhan-bit/Chess-Game>. Live on Vercel: <https://chess-game-kappa-five.vercel.app> |
 
 ## Log
 
@@ -50,5 +50,4 @@ A phase is marked **Complete** only when its deliverables exist in the repositor
 - Tested with 5 unit, 5 integration and 2 two-browser end-to-end tests; found and fixed BUG-07 (closed tab not noticed).
 
 ### Next steps (optional)
-- Import the repository into Vercel to get the public link (one-time, from the team's Vercel account).
 - Perform manual checks MT-01…MT-04.
